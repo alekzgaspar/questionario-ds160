@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Questionário DS-160 - Preenchimento Interativo</title>
+<style>
+  :root {
+    --primary: #1e3a8a;
+    --primary-light: #eff6ff;
+    --border: #cbd5e1;
+    --text: #1e293b;
+    --muted: #64748b;
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --accent: #2563eb;
+    --whatsapp: #16a34a;
+  }
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { background: var(--bg); color: var(--text); margin: 0; padding: 16px; line-height: 1.5; }
+  .container { max-width: 720px; margin: 0 auto; }
+  header { background: var(--primary); color: white; padding: 20px; border-radius: 12px; margin-bottom: 20px; }
+  header h1 { margin: 0 0 6px 0; font-size: 1.4rem; }
+  header p { margin: 0; font-size: 0.9rem; opacity: 0.9; }
+  .section { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 18px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+  .section-title { font-size: 1.1rem; font-weight: 700; color: var(--primary); margin: 0 0 16px 0; padding-bottom: 8px; border-bottom: 2px solid var(--primary-light); }
+  .field { margin-bottom: 16px; }
+  .field:last-child { margin-bottom: 0; }
+  label { display: block; font-weight: 600; font-size: 0.92rem; margin-bottom: 5px; }
+  .q-num { display: inline-block; background: var(--primary-light); color: var(--primary); font-weight: 700; padding: 1px 6px; border-radius: 4px; font-size: 0.8rem; margin-right: 6px; }
+  .hint { display: block; font-size: 0.8rem; color: var(--muted); font-weight: 400; margin-top: 2px; }
+  input[type="text"], input[type="email"], input[type="tel"], input[type="number"], select, textarea {
+    width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.95rem; color: var(--text); background: #fff; transition: border-color 0.2s;
+  }
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12); }
+  .radio-group { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 6px; }
+  .radio-option { display: flex; align-items: center; gap: 6px; font-weight: 500; font-size: 0.92rem; cursor: pointer; }
+  .radio-option input { width: auto; margin: 0; }
+  .conditional { background: #f1f5f9; border-left: 4px solid var(--accent); padding: 14px; border-radius: 0 8px 8px 0; margin-top: 10px; display: none; }
+  .conditional.visible { display: block; animation: fadeIn 0.25s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 540px) { .grid-2 { grid-template-columns: 1fr; } }
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; align-items: center; }
+  button, a.btn-link {
+    padding: 12px 16px; border: none; border-radius: 8px; font-weight: 600; font-size: 0.92rem;
+    cursor: pointer; transition: opacity 0.2s; text-decoration: none; display: inline-flex; align-items: center; justify-content: center;
+  }
+  button:hover, a.btn-link:hover { opacity: 0.92; }
+  .btn-primary { background: var(--primary); color: white; flex: 1; min-width: 170px; }
+  .btn-whatsapp { background: var(--whatsapp); color: white; flex: 1; min-width: 160px; }
+  .btn-share { background: #0f766e; color: white; flex: 1; min-width: 160px; }
+  .btn-secondary { background: #e2e8f0; color: var(--text); }
+  #output-box { display: none; margin-top: 24px; background: var(--card); border: 2px solid var(--primary); border-radius: 12px; padding: 20px; }
+  #output-box h3 { margin-top: 0; color: var(--primary); }
+  #summary-text { width: 100%; height: 320px; font-family: monospace; font-size: 0.85rem; padding: 12px; border: 1px solid var(--border); border-radius: 8px; background: #f8fafc; }
+  .status-msg { font-weight: 600; font-size: 0.88rem; margin-top: 12px; padding: 10px 12px; border-radius: 8px; display: none; }
+  .status-ok { background: #dcfce7; color: #166534; display: block; }
+  .status-warn { background: #fef9c3; color: #854d0e; display: block; }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <header>
+    <h1>🇺🇸 Questionário DS-160</h1>
+    <p>Preencha os dados abaixo. Campos complementares serão exibidos automaticamente conforme suas respostas.</p>
+  </header>
+
+  <form id="ds160Form">
+
+    <!-- SEÇÃO 1: DADOS PESSOAIS -->
+    <div class="section">
+      <div class="section-title">1. Dados Pessoais e Documentos</div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label><span class="q-num">01</span> Primeiro Nome <span class="hint">Como está no passaporte</span></label>
+          <input type="text" name="01_primeiro_nome" placeholder="Ex: JOAO">
+        </div>
+        <div class="field">
+          <label><span class="q-num">02</span> Sobrenome <span class="hint">Como está no passaporte</span></label>
+          <input type="text" name="02_sobrenome" placeholder="Ex: SILVA SANTOS">
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label><span class="q-num">03</span> Estado Civil</label>
+          <select name="03_estado_civil" id="estadoCivil" onchange="toggleEstadoCivil()">
+            <option value="">Selecione...</option>
+            <option value="Solteiro(a)">Solteiro(a)</option>
+            <option value="Casado(a)">Casado(a)</option>
+            <option value="União Estável">União Estável</option>
+            <option value="Divorciado(a)">Divorciado(a)</option>
+            <option value="Viúvo(a)">Viúvo(a)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label><span class="q-num">04</span> Data de Nascimento <span class="hint">dd/mm/aaaa</span></label>
+          <input type="text" name="04_data_nascimento" placeholder="dd/mm/aaaa">
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label><span class="q-num">05</span> Cidade e Estado de Nascimento</label>
+          <input type="text" name="05_local_nascimento" placeholder="Ex: Curitiba - PR">
+        </div>
+        <div class="field">
+          <label><span class="q-num">07</span> CPF <span class="hint">SEM ponto e SEM traço</span></label>
+          <input type="text" name="07_cpf" maxlength="11" oninput="this.value=this.value.replace(/\D/g,'')" placeholder="00000000000">
+        </div>
+      </div>
+
+      <div class="field">
+        <label><span class="q-num">06</span> Possui outra Nacionalidade?</label>
+        <div class="radio-group">
+          <label class="radio-option"><input type="radio" name="06_outra_nacionalidade" value="Não" checked onchange="toggleBox('box_nac', false)"> Não</label>
+          <label class="radio-option"><input type="radio" name="06_outra_nacionalidade" value="Sim" onchange="toggleBox('box_nac', true)"> Sim</label>
+        </div>
+        <div id="box_nac" class="conditional">
+          <div class="grid-2">
+            <div class="field">
+              <label>Qual País?</label>
+              <input type="text" name="06_pais_nacionalidade" placeholder="Ex: Itália">
+            </div>
+            <div class="field">
+              <label>Número do Passaporte desse País <span class="hint">Se tiver</span></label>
+              <input type="text" name="06_passaporte_outro_pais">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- CONDICIONAL ESTADO CIVIL (31 / 32) -->
+      <div id="box_conjuge" class="conditional">
+        <label><span class="q-num">31</span> Dados do Cônjuge / Companheiro(a)</label>
+        <div class="field">
+          <label>Nome Completo do Cônjuge</label>
+          <input type="text" name="31_conjuge_nome">
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label>Data de Nascimento <span class="hint">dd/mm/aaaa</span></label>
+            <input type="text" name="31_conjuge_nasc" placeholder="dd/mm/aaaa">
+          </div>
+          <div class="field">
+            <label>Local de Nascimento (Cidade/Estado/País)</label>
+            <input type="text" name="31_conjuge_local">
+          </div>
+        </div>
+      </div>
+
+      <div id="box_ex_conjuge" class="conditional">
+        <label><span class="q-num">32</span> Dados do Ex-Cônjuge</label>
+        <div class="field">
+          <label>Nome Completo do Ex-Cônjuge</label>
+          <input type="text" name="32_ex_nome">
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label>Data de Nascimento <span class="hint">dd/mm/aaaa</span></label>
+            <input type="text" name="32_ex_nasc" placeholder="dd/mm/aaaa">
+          </div>
+          <div class="field">
+            <label>Cidade de Nascimento</label>
+            <input type="text" name="32_ex_cidade">
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label>Data do Casamento <span class="hint">dd/mm/aaaa</span></label>
+            <input type="text" name="32_data_casamento" placeholder="dd/mm/aaaa">
+          </div>
+          <div class="field">
+            <label>Data do Divórcio / Óbito <span class="hint">dd/mm/aaaa</span></label>
+            <input type="text" name="32_data_divorcio" placeholder="dd/mm/aaaa">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SEÇÃO 2: SOBRE A VIAGEM -->
+    <div class="section">
+      <div class="section-title">2. Planejamento da Viagem aos EUA</div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label><span class="q-num">08</span> Mês que pretende chegar aos EUA <span class="hint">Previsão aproximada</span></label>
+          <input type="text" name="08_mes_chegada" placeholder="Ex: Julho/2027">
+        </div>
+        <div class="field">
+          <label><span class="q-num">09</span> Quanto tempo pretende ficar? <span class="hint">Previsão aproximada</span></label>
+          <input type="text" name="09_tempo_permanencia" placeholder="Ex: 15 dias">
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label><span class="q-num">10</span> Cidade de destino nos EUA</label>
+          <input type="text" name="10_cidade_destino" placeholder="Ex: Orlando - FL">
+        </div>
+        <div class="field">
+          <label><span class="q-num">11</span> Endereço onde ficará nos EUA <span class="hint">Se não tiver, deixar em branco</span></label>
+          <input type="text" name="11_endereco_eua" placeholder="Hotel ou endereço (opcional)">
+        </div>
+      </div>
+
+      <div class="field">
+        <label><span class="q-num">12</span> Quem pagará a viagem?</label>
+        <select name="12_pagador" id="pagadorViagem" onchange="toggleBox('box_pagador', this.value === 'Outra pessoa' || this.value === 'Empresa / Patrocinador')">
+          <option value="Eu mesmo(a)">Eu mesmo(a)</option>
+          <option value="Outra pessoa">Outra pessoa</option>
+          <option value="Empresa / Patrocinador">Empresa / Patrocinador</option>
+        </select>
+
+        <div id="box_pagador" class="conditional">
+          <label><span class="q-num">13</span> Dados de quem pagará a viagem</label>
+          <div class="grid-2">
+            <div class="field">
+              <label>Nome completo</label>
+              <input type="text" name="13_pagador_nome">
+            </div>
+            <div class="field">
+              <label>Relação com você</label>
+              <input type="text" name="13_pagador_relacao" placeholder="Ex: Pai, Cônjuge, Empregador">
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label>Telefone</label>
+              <input type="tel" name="13_pagador_telefone">
+            </div>
+            <div class="field">
+              <label>Email</label>
+              <input type="email" name="13_pagador_email">
+            </div>
+          </div>
+          <div class="field">
+            <label>Endereço <span class="hint">Se diferente do seu</span></label>
+            <input type="text" name="13_pagador_endereco">
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label><span class="q-num">14</span> Viajará acompanhado(a)?</label>
+        <div class="radio-group">
+          <label class="radio-option"><input type="radio" name="14_viaja_acompanhado" value="Não, viajarei sozinho(a)" checked onchange="toggleBox('box_acompanhante', false)"> Não, viajarei sozinho(a)</label>
+          <label class="radio-option"><input type="radio" name="14_viaja_acompanhado" value="Sim" onchange="toggleBox('box_acompanhante', true)"> Sim</label>
+        </div>
+
+        <div id="box_acompanhante" class="conditional">
+          <div class="field">
+            <label>Nome Completo e Grau de Parentesco</label>
+            <textarea name="14_acompanhantes_lista" rows="2" placeholder="Ex: Maria Silva (Esposa), Pedro Silva (Filho)"></textarea>
+          </div>
+          <div class="field">
+            <label><span class="q-num">15</span> O seu acompanhante já tem Visto Americano?</label>
+            <select name="15_acompanhante_visto">
+              <option value="Não">Não</option>
+              <option value="Sim">Sim</option>
+              <option value="Alguns sim, outros não">Alguns sim, outros não</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SEÇÃO 3: HISTÓRICO NOS EUA E VISTOS -->
+    <div class="section">
+      <div class="section-title">3. Histórico de Viagens e Vistos EUA</div>
+
+      <div class="field">
+        <label><span class="q-num">16</span> Você já foi para os EUA antes?</label>
+        <div class="radio-group">
+          <label class="radio-option"><input type="radio" name="16_ja_foi_eua" value="Não" checked onchange="toggleBox('box_entradas', false)"> Não</label>
+          <label class="radio-option"><input type="radio" name="16_ja_foi_eua" value="Sim" onchange="toggleBox('box_entradas', true)"> Sim</label>
+        </div>
+
+        <div id="box_entradas" class="conditional">
+          <label><span class="q-num">17</span> Datas das últimas 05 entradas e tempo de permanência <span class="hint">Pode ser aproximado (Mês/Ano e dias)</span></label>
+          <div class="field"><input type="text" name="17_entrada_1" placeholder="1 - Ex: Janeiro/2023 - 10 dias"></div>
+          <div class="field"><input type="text" name="17_entrada_2" placeholder="2 -"></div>
+          <div class="field"><input type="text" name="17_entrada_3" placeholder="3 -"></div>
+          <div class="field"><input type="text" name="17_entrada_4" placeholder="4 -"></div>
+          <div class="field"><input type="text" name="17_entrada_5" placeholder="5 -"></div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label><span class="q-num">18</span> Você já teve Visto Americano emitido?</label>
+        <div class="radio-group">
+          <label class="radio-option"><input type="radio" name="18_teve_visto" value="Não" checked onchange="toggleBox('box_visto_ant', false)"> Não</label>
+          <label class="radio-option"><input type="radio" name="18_teve_visto" value="Sim" onchange="toggleBox('box_visto_ant', true)"> Sim</label>
+        </div>
+
+        <div id="box_visto_ant" class="conditional">
+          <div class="field">
+            <label>Número do Visto <span class="hint">Número em vermelho embaixo no lado direito do visto</span></label>
+            <input type="text" name="18_visto_numero">
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label>Data de Emissão <span class="hint">dd/mm/aaaa</span></label>
+              <input type="text" name="18_visto_emissao" placeholder="dd/mm/aaaa">
+            </div>
+            <div class="field">
+              <label>Data de Validade <span class="hint">dd/mm/aaaa</span></label>
+              <input type="text" name="18_visto_validade" placeholder="dd/mm/aaaa">
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label><span class="q-num">19</span> Já teve Visto Negado, Revogado, Perdido ou Roubado?</label>
+        <div class="radio-group">
+          <label class="radio-option"><input type="radio" name="19_visto_negado" value="Não" checked onchange="toggleBox('box_negado', false)"> Não</label>
+          <label class="radio-option"><input type="radio" name="19_visto_negado" value="Sim" onchange="toggleBox('box_negado', true)"> Sim</label>
+        </div>
+
+        <div id="box_negado" class="conditional">
+          <label>Informe o ocorrido e a data (Dia, Mês e Ano)</label>
+          <input type="text" name="19_visto_negado_detalhes" placeholder="Ex: Visto negado em 15/08/2019">
+        </div>
+      </div>
+    </div>
+
+    <!-- SEÇÃO 4: CONTATO E PASSAPORTE -->
+    <div class="section">
+      <div class="section-title">4. Contato, Redes Sociais e Passaporte</div>
+
+      <div class="field">
+        <label><span class="q-num">20</span> Endereço Residencial Completo <span class="hint">Com Rua, Número, Bairro, Cidade, Estado e CEP</span></label>
+        <input type="text" name="20_endereco_residencial">
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label><span class="q-num">21</span> Celular com DDD <span class="hint">SEM parênteses, espaço, ponto ou traço</span></label>
+          <input type="tel" name="21_celular" oninput="this.value=this.value.replace(/\D/g,'')" placeholder="47999998888">
+        </div>
+        <div class="field">
+          <label><span class="q-num">22</span> Telefone Comercial</label>
+          <input type="tel" name="22_tel_comercial" placeholder="4733334444">
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label><span class="q-num">23</span> Email</label>
+          <input type="email" name="23_email">
+        </div>
+        <div class="field">
+          <label><span class="q-num">24</span> Redes Sociais <span class="hint">Facebook, Instagram, LinkedIn (nome/usuário)</span></label>
+          <input type="text" name="24_redes_sociais" placeholder="Ex: Instagram: @seuusuario">
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label><span class="q-num">25</span> Número do Passaporte Válido</label>
+          <input type="text" name="25_passaporte_num">
+        </div>
+        <div class="field">
+          <label><span class="q-num">26</span> Cidade de Emissão do Passaporte</label>
+          <input type="text" name="26_passaporte_cidade" placeholder="Ex: Curitiba - PR">
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label>Data de Emissão do Passaporte <span class="hint">dd/mm/aaaa</span></label>
+          <input type="text" name="26_passaporte_emissao" placeholder="dd/mm/aaaa">
+        </div>
+        <div class="field">
+          <label>Data de Validade do Passaporte <span class="hint">dd/mm/aaaa</span></label>
+          <input type="text" name="26_passaporte_validade" placeholder="dd/mm/aaaa">
+        </div>
+      </div>
+
+      <div class="field">
+        <label><span class="q-num">27</span> Já teve Passaporte perdido ou roubado?</label>
+        <div class="radio-group">
+          <label class="radio-option"><input type="radio" name="27_passaporte_perdido" value="Não" checked onchange="toggleBox('box_pass_perdido', false)"> Não</label>
+          <label class="radio-option"><input type="radio" name="27_passaporte_perdido" value="Sim" onchange="toggleBox('box_pass_perdido', true)"> Sim</label>
+        </div>
+        <div id="box_pass_perdido" class="conditional">
+          <label>Informe o número do passaporte (se souber) e o que ocorreu</label>
+          <input type="text" name="27_passaporte_perdido_detalhes">
+        </div>
+      </div>
+    </div>
+
+    <!-- SEÇÃO 5: FAMÍLIA -->
+    <div class="section">
+      <div class="section-title">5. Dados Familiares</div>
+
+      <div class="field">
+        <label><span class="q-num">28</span> Nome Completo dos Pais e Data de Nascimento</label>
+        <div class="grid-2">
+          <input type="text" name="28_pai_nome" placeholder="Nome completo do Pai">
+          <input type="text" name="28_pai_nasc" placeholder="Data de Nascimento do Pai">
+        </div>
+        <div class="grid-2" style="margin-top:8px;">
+          <input type="text" name="28_mae_nome" placeholder="Nome completo da Mãe">
+          <input type="text" name="28_mae_nasc" placeholder="Data de Nascimento da Mae">
+        </div>
+      </div>
+
+      <div class="field">
+        <label><span class="q-num">30</span> Seus Pais estão nos EUA?</label>
+        <div class="radio-group">
+          <label class="radio-option"><input type="radio" name="30_pais_eua" value="Não" checked> Não</label>
+          <label class="radio-option"><input type="radio" name="30_pais_eua" value="Sim"> Sim</label>
+        </div>
+      </div>
+
+      <div class="field">
+        <label><span class="q-num">29</span> Tem algum parente nos EUA?</label>
+        <div class="radio-group">
+          <label class="radio-option"><input type="radio" name="29_parente_eua" value="Não" checked onchange="toggleBox('box_parente', false)"> Não</label>
+          <label class="radio-option"><input type="radio" name="29_parente_eua" value="Sim" onchange="toggleBox('box_parente', true)"> Sim</label>
+        </div>
+
+        <div id="box_parente" class="conditional">
+          <div class="grid-2">
+            <div class="field">
+              <label>Nome Completo do Parente</label>
+              <input type="text" name="29_parente_nome">
+            </div>
+            <div class="field">
+              <label>Relação de Parentesco</label>
+              <input type="text" name="29_parente_relacao" placeholder="Ex: Irmão, Tia, Primo">
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label>Situação no País</label>
+              <select name="29_parente_status">
+                <option value="Cidadão Americano">Cidadão Americano</option>
+                <option value="Residente Permanente (Green Card)">Residente Permanente (Green Card)</option>
+                <option value="Não Imigrante (Visto temporário)">Não Imigrante (Visto temporário)</option>
+                <option value="Outro / Não sei">Outro / Não sei</option>
+              </select>
+            </div>
+            <div class="field">
+              <label>Telefone</label>
+              <input type="tel" name="29_parente_tel">
+            </div>
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label>Email</label>
+              <input type="email" name="29_parente_email">
+            </div>
+            <div class="field">
+              <label>Endereço nos EUA</label>
+              <input type="text" name="29_parente_endereco">
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SEÇÃO 6: TRABALHO E EDUCAÇÃO -->
+    <div class="section">
+      <div class="section-title">6. Ocupação e Formação</div>
+
+      <div class="field">
+        <label><span class="q-num">33</span> Situação Ocupacional Atual</label>
+        <select name="33_situacao_ocupacional" id="sitOcupacional" onchange="toggleOcupacao()">
+          <option value="Empregado / Autônomo / Empresário">Empregado / Autônomo / Empresário</option>
+          <option value="Somente Estudante">Somente Estudante</option>
+          <option value="Aposentado(a)">Aposentado(a)</option>
+          <option value="Do Lar / Desempregado(a)">Do Lar / Desempregado(a)</option>
+        </select>
+      </div>
+
+      <!-- DADOS DO TRABALHO ATUAL (33 a 38) -->
+      <div id="box_trabalho_atual" class="conditional visible">
+        <div class="grid-2">
+          <div class="field">
+            <label>Cargo / Ocupação Atual</label>
+            <input type="text" name="33_cargo" placeholder="Ex: Empresário, Analista">
+          </div>
+          <div class="field">
+            <label><span class="q-num">34</span> Nome da Empresa</label>
+            <input type="text" name="34_empresa_nome">
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label><span class="q-num">35</span> Data de Início / Abertura <span class="hint">dd/mm/aaaa</span></label>
+            <input type="text" name="35_data_inicio" placeholder="dd/mm/aaaa">
+          </div>
+          <div class="field">
+            <label><span class="q-num">38</span> Renda Mensal Bruta (R$)</label>
+            <input type="text" name="38_renda" placeholder="Ex: 8.500,00">
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label><span class="q-num">36</span> Endereço Comercial Completo (com CEP)</label>
+            <input type="text" name="36_endereco_comercial">
+          </div>
+          <div class="field">
+            <label><span class="q-num">37</span> Telefone Comercial</label>
+            <input type="tel" name="37_tel_comercial">
+          </div>
+        </div>
+
+        <div class="field" style="margin-top:10px;">
+          <label>Está nessa empresa há menos de 5 anos?</label>
+          <div class="radio-group">
+            <label class="radio-option"><input type="radio" name="menos_5_anos" value="Não" checked onchange="toggleOcupacao()"> Não (5 anos ou mais)</label>
+            <label class="radio-option"><input type="radio" name="menos_5_anos" value="Sim" onchange="toggleOcupacao()"> Sim (Menos de 5 anos)</label>
+          </div>
+        </div>
+      </div>
+
+      <!-- EMPREGO ANTERIOR (39) -->
+      <div id="box_emp_anterior" class="conditional">
+        <label><span class="q-num">39</span> Emprego Anterior</label>
+        <div class="grid-2">
+          <div class="field">
+            <label>Nome da Empresa Anterior</label>
+            <input type="text" name="39_ant_empresa">
+          </div>
+          <div class="field">
+            <label>Ocupação / Cargo</label>
+            <input type="text" name="39_ant_ocupacao">
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label>Data de Admissão <span class="hint">dd/mm/aaaa</span></label>
+            <input type="text" name="39_ant_admissao" placeholder="dd/mm/aaaa">
+          </div>
+          <div class="field">
+            <label>Data de Demissão <span class="hint">dd/mm/aaaa</span></label>
+            <input type="text" name="39_ant_demissao" placeholder="dd/mm/aaaa">
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label>Endereço da Empresa Anterior</label>
+            <input type="text" name="39_ant_endereco">
+          </div>
+          <div class="field">
+            <label>Telefone</label>
+            <input type="tel" name="39_ant_telefone">
+          </div>
+        </div>
+        <div class="field">
+          <label>Nome do Superior</label>
+          <input type="text" name="39_ant_superior">
+        </div>
+      </div>
+
+      <!-- SOMENTE ESTUDANTE (40) -->
+      <div id="box_estudante" class="conditional">
+        <label><span class="q-num">40</span> Dados da Instituição de Ensino Atual</label>
+        <div class="grid-2">
+          <div class="field">
+            <label>Nome Completo da Instituição</label>
+            <input type="text" name="40_est_instituicao">
+          </div>
+          <div class="field">
+            <label>Curso</label>
+            <input type="text" name="40_est_curso">
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label>Data em que iniciou <span class="hint">dd/mm/aaaa</span></label>
+            <input type="text" name="40_est_inicio" placeholder="dd/mm/aaaa">
+          </div>
+          <div class="field">
+            <label>Telefone da Instituição</label>
+            <input type="tel" name="40_est_tel">
+          </div>
+        </div>
+        <div class="field">
+          <label>Endereço da Instituição</label>
+          <input type="text" name="40_est_endereco">
+        </div>
+      </div>
+
+      <!-- ENSINO SUPERIOR / FORMADO (41) -->
+      <div class="field" style="margin-top:16px;">
+        <label><span class="q-num">41</span> Possui Ensino Superior / Técnico concluído?</label>
+        <div class="radio-group">
+          <label class="radio-option"><input type="radio" name="41_formado" value="Não" checked onchange="toggleBox('box_formado', false)"> Não</label>
+          <label class="radio-option"><input type="radio" name="41_formado" value="Sim" onchange="toggleBox('box_formado', true)"> Sim</label>
+        </div>
+
+        <div id="box_formado" class="conditional">
+          <div class="grid-2">
+            <div class="field">
+              <label>Nome da Instituição</label>
+              <input type="text" name="41_form_instituicao">
+            </div>
+            <div class="field">
+              <label>Curso</label>
+              <input type="text" name="41_form_curso">
+            </div>
+          </div>
+          <div class="field">
+            <label>Endereço da Instituição</label>
+            <input type="text" name="41_form_endereco">
+          </div>
+          <div class="grid-2">
+            <div class="field">
+              <label>Data de Início <span class="hint">dd/mm/aaaa</span></label>
+              <input type="text" name="41_form_inicio" placeholder="dd/mm/aaaa">
+            </div>
+            <div class="field">
+              <label>Data de Término <span class="hint">dd/mm/aaaa</span></label>
+              <input type="text" name="41_form_termino" placeholder="dd/mm/aaaa">
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SEÇÃO 7: INFORMAÇÕES ADICIONAIS E ENTREGA -->
+    <div class="section">
+      <div class="section-title">7. Idiomas, Viagens e Entrega do Passaporte</div>
+
+      <div class="field">
+        <label><span class="q-num">42</span> Fala outras línguas além do Português?</label>
+        <div class="radio-group">
+          <label class="radio-option"><input type="radio" name="42_outras_linguas" value="Não" checked onchange="toggleBox('box_linguas', false)"> Não</label>
+          <label class="radio-option"><input type="radio" name="42_outras_linguas" value="Sim" onchange="toggleBox('box_linguas', true)"> Sim</label>
+        </div>
+        <div id="box_linguas" class="conditional">
+          <label>Quais idiomas?</label>
+          <input type="text" name="42_quais_linguas" placeholder="Ex: Inglês, Espanhol">
+        </div>
+      </div>
+
+      <div class="field">
+        <label><span class="q-num">43</span> Viajou para fora do Brasil nos últimos 5 anos?</label>
+        <div class="radio-group">
+          <label class="radio-option"><input type="radio" name="43_viajou_5_anos" value="Não" checked onchange="toggleBox('box_paises', false)"> Não</label>
+          <label class="radio-option"><input type="radio" name="43_viajou_5_anos" value="Sim" onchange="toggleBox('box_paises', true)"> Sim</label>
+        </div>
+        <div id="box_paises" class="conditional">
+          <label>Para quais países?</label>
+          <input type="text" name="43_quais_paises" placeholder="Ex: Argentina, França, Portugal">
+        </div>
+      </div>
+
+      <div class="field">
+        <label><span class="q-num">44</span> Endereço Completo para Entrega do Passaporte (Sedex) <span class="hint">Precisa ter sempre alguém maior de 18 anos para receber</span></label>
+        <input type="text" name="44_endereco_entrega" placeholder="Rua, número, complemento, bairro, cidade, estado e CEP">
+      </div>
+    </div>
+
+    <div class="actions">
+      <button type="button" class="btn-primary" onclick="gerarResumo()">✅ Finalizar e Gerar Resumo</button>
+      <button type="button" class="btn-share" onclick="compartilharNativo()">📤 Compartilhar / WhatsApp</button>
+      <button type="button" class="btn-secondary" onclick="confirmarLimpar()">Limpar Campos</button>
+    </div>
+  </form>
+
+  <!-- CAIXA DE RESULTADO -->
+  <div id="output-box">
+    <h3>📋 Respostas Prontas para Envio</h3>
+    <p style="font-size:0.88rem; color:var(--muted);">No celular, use <strong>Compartilhar</strong> ou envie em <strong>Parte 1</strong> e <strong>Parte 2</strong> para não cortar a mensagem.</p>
+    <textarea id="summary-text" readonly></textarea>
+
+    <div class="actions">
+      <button type="button" class="btn-share" onclick="compartilharNativo()">📤 Compartilhar Tudo</button>
+      <button type="button" class="btn-primary" onclick="copiarTexto()">📋 Copiar Respostas</button>
+      <button type="button" class="btn-secondary" onclick="selecionarTudo()">Selecionar Tudo</button>
+      <button type="button" class="btn-secondary" onclick="baixarTxt()">💾 Baixar (.txt)</button>
+    </div>
+
+    <div class="actions">
+      <a id="wa-parte1" class="btn-whatsapp btn-link" href="#" target="_blank" rel="noopener noreferrer" onclick="return abrirParteWhatsApp(event, 1)">💬 WhatsApp - Parte 1</a>
+      <a id="wa-parte2" class="btn-whatsapp btn-link" href="#" target="_blank" rel="noopener noreferrer" onclick="return abrirParteWhatsApp(event, 2)">💬 WhatsApp - Parte 2</a>
+    </div>
+
+    <div id="status-box" class="status-msg"></div>
+  </div>
+</div>
+
+<script>
+  const NUMERO_WHATSAPP = "5547999215055";
+
+  function toggleBox(id, show) {
+    const el = document.getElementById(id);
+    if (show) el.classList.add('visible');
+    else el.classList.remove('visible');
+  }
+
+  function toggleEstadoCivil() {
+    const val = document.getElementById('estadoCivil').value;
+    toggleBox('box_conjuge', val === 'Casado(a)' || val === 'União Estável');
+    toggleBox('box_ex_conjuge', val === 'Divorciado(a)' || val === 'Viúvo(a)');
+  }
+
+  function toggleOcupacao() {
+    const val = document.getElementById('sitOcupacional').value;
+    toggleBox('box_trabalho_atual', val === 'Empregado / Autônomo / Empresário');
+    toggleBox('box_estudante', val === 'Somente Estudante');
+
+    const menos5 = document.querySelector('input[name="menos_5_anos"]:checked')?.value === 'Sim';
+    toggleBox('box_emp_anterior', val === 'Aposentado(a)' || (val === 'Empregado / Autônomo / Empresário' && menos5));
+  }
+
+  function montarPartesResumo() {
+    const form = document.getElementById('ds160Form');
+    const data = new FormData(form);
+    const get = (name) => (data.get(name) || '').trim();
+
+    let parte1 = [
+      "*QUESTIONÁRIO DS-160 (PARTE 1/2)*",
+      "",
+      `*01. Primeiro Nome:* ${get('01_primeiro_nome')}`,
+      `*02. Sobrenome:* ${get('02_sobrenome')}`,
+      `*03. Estado Civil:* ${get('03_estado_civil')}`,
+      `*04. Data de Nascimento:* ${get('04_data_nascimento')}`,
+      `*05. Cidade/Estado de Nascimento:* ${get('05_local_nascimento')}`,
+      `*06. Outra Nacionalidade:* ${get('06_outra_nacionalidade')}`
+    ];
+
+    if (get('06_outra_nacionalidade') === 'Sim') {
+      parte1.push(`   • País: ${get('06_pais_nacionalidade')} | Passaporte: ${get('06_passaporte_outro_pais')}`);
+    }
+
+    parte1.push(
+      `*07. CPF:* ${get('07_cpf')}`,
+      `*08. Mês previsto de chegada:* ${get('08_mes_chegada')}`,
+      `*09. Tempo de permanência:* ${get('09_tempo_permanencia')}`,
+      `*10. Cidade de destino nos EUA:* ${get('10_cidade_destino')}`,
+      `*11. Endereço nos EUA:* ${get('11_endereco_eua') || 'Não definido'}`,
+      `*12. Quem pagará a viagem:* ${get('12_pagador')}`
+    );
+
+    if (get('12_pagador') !== 'Eu mesmo(a)') {
+      parte1.push(
+        `*13. Dados do Pagador:*`,
+        `   • Nome: ${get('13_pagador_nome')} | Relação: ${get('13_pagador_relacao')}`,
+        `   • Tel: ${get('13_pagador_telefone')} | Email: ${get('13_pagador_email')}`,
+        `   • Endereço: ${get('13_pagador_endereco') || 'Mesmo endereço'}`
+      );
+    }
+
+    parte1.push(`*14. Viajará acompanhado:* ${get('14_viaja_acompanhado')}`);
+    if (get('14_viaja_acompanhado') === 'Sim') {
+      parte1.push(
+        `   • Acompanhantes: ${get('14_acompanhantes_lista')}`,
+        `*15. Acompanhante já tem Visto:* ${get('15_acompanhante_visto')}`
+      );
+    }
+
+    parte1.push(`*16. Já foi para os EUA antes:* ${get('16_ja_foi_eua')}`);
+    if (get('16_ja_foi_eua') === 'Sim') {
+      parte1.push(`*17. Últimas entradas nos EUA:*`);
+      for (let i = 1; i <= 5; i++) {
+        if (get(`17_entrada_${i}`)) parte1.push(`   ${i} - ${get(`17_entrada_${i}`)}`);
+      }
+    }
+
+    parte1.push(`*18. Já teve Visto emitido:* ${get('18_teve_visto')}`);
+    if (get('18_teve_visto') === 'Sim') {
+      parte1.push(`   • Número: ${get('18_visto_numero')} | Emissão: ${get('18_visto_emissao')} | Validade: ${get('18_visto_validade')}`);
+    }
+
+    parte1.push(`*19. Visto Negado/Revogado/Perdido:* ${get('19_visto_negado')}`);
+    if (get('19_visto_negado') === 'Sim') {
+      parte1.push(`   • Detalhes: ${get('19_visto_negado_detalhes')}`);
+    }
+
+    let parte2 = [
+      "*QUESTIONÁRIO DS-160 (PARTE 2/2)*",
+      "",
+      `*20. Endereço Residencial:* ${get('20_endereco_residencial')}`,
+      `*21. Celular com DDD:* ${get('21_celular')}`,
+      `*22. Telefone Comercial:* ${get('22_tel_comercial')}`,
+      `*23. Email:* ${get('23_email')}`,
+      `*24. Redes Sociais:* ${get('24_redes_sociais')}`,
+      `*25. Número do Passaporte:* ${get('25_passaporte_num')}`,
+      `*26. Emissão/Validade/Cidade Passaporte:* ${get('26_passaporte_emissao')} a ${get('26_passaporte_validade')} (${get('26_passaporte_cidade')})`,
+      `*27. Passaporte perdido/roubado:* ${get('27_passaporte_perdido')}`
+    ];
+    if (get('27_passaporte_perdido') === 'Sim') {
+      parte2.push(`   • Detalhes: ${get('27_passaporte_perdido_detalhes')}`);
+    }
+
+    parte2.push(
+      `*28. Pai:* ${get('28_pai_nome')} (Nasc: ${get('28_pai_nasc')})`,
+      `   *Mãe:* ${get('28_mae_nome')} (Nasc: ${get('28_mae_nasc')})`,
+      `*29. Parente nos EUA:* ${get('29_parente_eua')}`
+    );
+    if (get('29_parente_eua') === 'Sim') {
+      parte2.push(
+        `   • Nome: ${get('29_parente_nome')} (${get('29_parente_relacao')}) - ${get('29_parente_status')}`,
+        `   • Tel: ${get('29_parente_tel')} | Email: ${get('29_parente_email')}`,
+        `   • Endereço: ${get('29_parente_endereco')}`
+      );
+    }
+
+    parte2.push(`*30. Pais estão nos EUA:* ${get('30_pais_eua')}`);
+
+    const ec = get('03_estado_civil');
+    if (ec === 'Casado(a)' || ec === 'União Estável') {
+      parte2.push(`*31. Cônjuge:* ${get('31_conjuge_nome')} | Nasc: ${get('31_conjuge_nasc')} | Local: ${get('31_conjuge_local')}`);
+    }
+    if (ec === 'Divorciado(a)' || ec === 'Viúvo(a)') {
+      parte2.push(`*32. Ex-Cônjuge:* ${get('32_ex_nome')} | Nasc: ${get('32_ex_nasc')} (${get('32_ex_cidade')}) | Casamento: ${get('32_data_casamento')} | Divórcio: ${get('32_data_divorcio')}`);
+    }
+
+    const sit = get('33_situacao_ocupacional');
+    parte2.push(`*33. Situação Ocupacional:* ${sit}`);
+    if (sit === 'Empregado / Autônomo / Empresário') {
+      parte2.push(
+        `   • Cargo: ${get('33_cargo')}`,
+        `*34. Empresa:* ${get('34_empresa_nome')}`,
+        `*35. Início/Abertura:* ${get('35_data_inicio')}`,
+        `*36. Endereço Comercial:* ${get('36_endereco_comercial')}`,
+        `*37. Telefone Comercial:* ${get('37_tel_comercial')}`,
+        `*38. Renda Mensal Bruta:* R$ ${get('38_renda')}`
+      );
+    }
+
+    if (sit === 'Aposentado(a)' || (sit === 'Empregado / Autônomo / Empresário' && get('menos_5_anos') === 'Sim')) {
+      parte2.push(
+        `*39. Emprego Anterior:* ${get('39_ant_empresa')} (${get('39_ant_ocupacao')})`,
+        `   • Período: ${get('39_ant_admissao')} a ${get('39_ant_demissao')}`,
+        `   • Endereço: ${get('39_ant_endereco')} | Tel: ${get('39_ant_telefone')} | Superior: ${get('39_ant_superior')}`
+      );
+    }
+
+    if (sit === 'Somente Estudante') {
+      parte2.push(
+        `*40. Instituição de Ensino:* ${get('40_est_instituicao')} | Curso: ${get('40_est_curso')}`,
+        `   • Início: ${get('40_est_inicio')} | Tel: ${get('40_est_tel')}`,
+        `   • Endereço: ${get('40_est_endereco')}`
+      );
+    }
+
+    parte2.push(`*41. Formação Superior/Técnica:* ${get('41_formado')}`);
+    if (get('41_formado') === 'Sim') {
+      parte2.push(
+        `   • Instituição: ${get('41_form_instituicao')} | Curso: ${get('41_form_curso')}`,
+        `   • Período: ${get('41_form_inicio')} a ${get('41_form_termino')}`,
+        `   • Endereço: ${get('41_form_endereco')}`
+      );
+    }
+
+    parte2.push(`*42. Fala outras línguas:* ${get('42_outras_linguas')}${get('42_outras_linguas') === 'Sim' ? ' (' + get('42_quais_linguas') + ')' : ''}`);
+    parte2.push(`*43. Viajou para fora nos últimos 5 anos:* ${get('43_viajou_5_anos')}${get('43_viajou_5_anos') === 'Sim' ? ' (' + get('43_quais_paises') + ')' : ''}`);
+    parte2.push(`*44. Endereço para Entrega do Passaporte:* ${get('44_endereco_entrega')}`);
+
+    const textoParte1 = parte1.join('\n');
+    const textoParte2 = parte2.join('\n');
+    const textoCompleto = textoParte1 + '\n\n' + textoParte2;
+
+    return { textoParte1, textoParte2, textoCompleto };
+  }
+
+  function mostrarStatus(msg, tipo) {
+    const box = document.getElementById('status-box');
+    box.textContent = msg;
+    box.className = 'status-msg ' + (tipo === 'ok' ? 'status-ok' : 'status-warn');
+  }
+
+  function montarUrlWhatsApp(texto) {
+    const numeroLimpo = NUMERO_WHATSAPP.replace(/\D/g, '');
+    const codificado = encodeURIComponent(texto);
+    return numeroLimpo
+      ? `https://api.whatsapp.com/send?phone=${numeroLimpo}&text=${codificado}`
+      : `https://api.whatsapp.com/send?text=${codificado}`;
+  }
+
+  function atualizarLinksWhatsApp(partes) {
+    const l1 = document.getElementById('wa-parte1');
+    const l2 = document.getElementById('wa-parte2');
+    l1.href = montarUrlWhatsApp(partes.textoParte1);
+    l2.href = montarUrlWhatsApp(partes.textoParte2);
+  }
+
+  function gerarResumo() {
+    const partes = montarPartesResumo();
+    document.getElementById('summary-text').value = partes.textoCompleto;
+    atualizarLinksWhatsApp(partes);
+    const out = document.getElementById('output-box');
+    out.style.display = 'block';
+    out.scrollIntoView({ behavior: 'smooth' });
+  }
+
+  function abrirParteWhatsApp(event, numeroParte) {
+    const partes = montarPartesResumo();
+    document.getElementById('summary-text').value = partes.textoCompleto;
+    document.getElementById('output-box').style.display = 'block';
+    atualizarLinksWhatsApp(partes);
+
+    const textoEscolhido = numeroParte === 1 ? partes.textoParte1 : partes.textoParte2;
+    const url = montarUrlWhatsApp(textoEscolhido);
+
+    if (url.length > 2000) {
+      if (event) event.preventDefault();
+      copiarTexto();
+      mostrarStatus(`A Parte ${numeroParte} ficou grande para abrir direto no WhatsApp. O resumo foi copiado/selecionado para você colar na conversa.`, 'warn');
+      return false;
+    }
+
+    mostrarStatus(`Abrindo WhatsApp (Parte ${numeroParte})... Se não abrir dentro do visualizador de arquivos, use Compartilhar ou Copiar Respostas.`, 'ok');
+    return true;
+  }
+
+  async function compartilharNativo() {
+    const partes = montarPartesResumo();
+    document.getElementById('summary-text').value = partes.textoCompleto;
+    atualizarLinksWhatsApp(partes);
+    document.getElementById('output-box').style.display = 'block';
+
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: 'Questionário DS-160',
+          text: partes.textoCompleto
+        });
+        mostrarStatus('Menu de compartilhamento aberto!', 'ok');
+        return;
+      } catch (err) {
+        if (err && err.name === 'AbortError') {
+          mostrarStatus('Compartilhamento cancelado.', 'warn');
+          return;
+        }
+      }
+    }
+
+    await copiarTexto();
+    mostrarStatus('Compartilhamento direto indisponível neste ambiente. Respostas copiadas/selecionadas para colar no WhatsApp.', 'warn');
+  }
+
+  function selecionarTudo() {
+    const textarea = document.getElementById('summary-text');
+    if (!textarea.value) textarea.value = montarPartesResumo().textoCompleto;
+    textarea.focus();
+    textarea.setSelectionRange(0, textarea.value.length);
+    mostrarStatus('Texto selecionado! Toque em Copiar no menu do celular.', 'ok');
+  }
+
+  async function copiarTexto() {
+    const textarea = document.getElementById('summary-text');
+    if (!textarea.value) textarea.value = montarPartesResumo().textoCompleto;
+    const texto = textarea.value;
+
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(texto);
+        mostrarStatus('Respostas copiadas com sucesso!', 'ok');
+        return;
+      }
+    } catch (e) {}
+
+    try {
+      textarea.focus();
+      textarea.select();
+      textarea.setSelectionRange(0, texto.length);
+      const ok = document.execCommand('copy');
+      if (ok) {
+        mostrarStatus('Respostas copiadas com sucesso!', 'ok');
+      } else {
+        mostrarStatus('Este visualizador bloqueou a cópia automática. O texto está selecionado: pressione e segure para copiar.', 'warn');
+      }
+    } catch (e) {
+      mostrarStatus('Selecione o texto na caixa e toque em Copiar.', 'warn');
+    }
+  }
+
+  function baixarTxt() {
+    const text = document.getElementById('summary-text').value || montarPartesResumo().textoCompleto;
+    const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(blob);
+    a.download = 'Respostas_DS160.txt';
+    a.click();
+  }
+
+  function confirmarLimpar() {
+    const certeza = confirm('Tem certeza de que deseja limpar todos os campos preenchidos?');
+    if (!certeza) return;
+    document.getElementById('ds160Form').reset();
+    document.querySelectorAll('.conditional').forEach(el => el.classList.remove('visible'));
+    document.getElementById('box_trabalho_atual').classList.add('visible');
+    document.getElementById('output-box').style.display = 'none';
+    const status = document.getElementById('status-box');
+    status.className = 'status-msg';
+    status.textContent = '';
+  }
+</script>
+</body>
+</html>
