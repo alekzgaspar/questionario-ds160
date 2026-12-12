@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Questionário DS-160 - Prime Vistos</title>
+<title>Questionário DS-160 - PRIME VISTOS</title>
 <style>
   :root {
     --primary: #1e3a8a;
@@ -43,17 +43,17 @@
   .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
   @media (max-width: 540px) { .grid-2 { grid-template-columns: 1fr; } }
   .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; align-items: center; }
-  button, a.btn-link {
+  button {
     padding: 12px 16px; border: none; border-radius: 8px; font-weight: 600; font-size: 0.92rem;
-    cursor: pointer; transition: opacity 0.2s; text-decoration: none; display: inline-flex; align-items: center; justify-content: center;
+    cursor: pointer; transition: opacity 0.2s; display: inline-flex; align-items: center; justify-content: center;
   }
-  button:hover, a.btn-link:hover { opacity: 0.92; }
+  button:hover { opacity: 0.92; }
   .btn-primary { background: var(--primary); color: white; flex: 1; min-width: 180px; }
   .btn-word { background: var(--word); color: white; flex: 1; min-width: 160px; }
   .btn-whatsapp { background: var(--whatsapp); color: white; flex: 1; min-width: 170px; }
   #output-box { display: none; margin-top: 24px; background: var(--card); border: 2px solid var(--primary); border-radius: 12px; padding: 20px; }
   #output-box h3 { margin-top: 0; color: var(--primary); }
-  #summary-text { width: 100%; height: 320px; font-family: monospace; font-size: 0.85rem; padding: 12px; border: 1px solid var(--border); border-radius: 8px; background: #f8fafc; }
+  #summary-text { width: 100%; height: 340px; font-family: monospace; font-size: 0.85rem; padding: 12px; border: 1px solid var(--border); border-radius: 8px; background: #f8fafc; }
   .status-msg { font-weight: 600; font-size: 0.88rem; margin-top: 12px; padding: 10px 12px; border-radius: 8px; display: none; }
   .status-ok { background: #dcfce7; color: #166534; display: block; }
   .status-warn { background: #fef9c3; color: #854d0e; display: block; }
@@ -63,8 +63,8 @@
 
 <div class="container">
   <header>
-    <h1>🇺🇸 Questionário DS-160</h1>
-    <p>Preencha os dados abaixo com Atenção! Nesse momento, é só um rascunho. Preencheremos o Formulário Oficial após revisarmos esse Questionário. Campos complementares serão exibidos automaticamente conforme suas respostas.</p>
+    <h1>🇺🇸 PRIME VISTOS - Questionário DS-160</h1>
+    <p>Preencha os dados abaixo com atenção! Nesse momento,é só um rascunho. Preencheremos o Formulário Oficial após revisarmos esse Questionário, corrigindo-o caso necessário. Campos complementares serão exibidos automaticamente conforme suas respostas.</p>
   </header>
 
   <form id="ds160Form">
@@ -133,7 +133,6 @@
         </div>
       </div>
 
-      <!-- CONDICIONAL ESTADO CIVIL (31 / 32) -->
       <div id="box_conjuge" class="conditional">
         <label><span class="q-num">31</span> Dados do Cônjuge / Companheiro(a)</label>
         <div class="field">
@@ -479,7 +478,6 @@
         </select>
       </div>
 
-      <!-- DADOS DO TRABALHO ATUAL (33 a 38) -->
       <div id="box_trabalho_atual" class="conditional visible">
         <div class="grid-2">
           <div class="field">
@@ -521,7 +519,6 @@
         </div>
       </div>
 
-      <!-- EMPREGO ANTERIOR (39) -->
       <div id="box_emp_anterior" class="conditional">
         <label><span class="q-num">39</span> Emprego Anterior</label>
         <div class="grid-2">
@@ -560,7 +557,6 @@
         </div>
       </div>
 
-      <!-- SOMENTE ESTUDANTE (40) -->
       <div id="box_estudante" class="conditional">
         <label><span class="q-num">40</span> Dados da Instituição de Ensino Atual</label>
         <div class="grid-2">
@@ -589,7 +585,6 @@
         </div>
       </div>
 
-      <!-- ENSINO SUPERIOR / FORMADO (41) -->
       <div class="field" style="margin-top:16px;">
         <label><span class="q-num">41</span> Possui Ensino Superior / Técnico concluído?</label>
         <div class="radio-group">
@@ -662,6 +657,7 @@
 
     <div class="actions">
       <button type="button" class="btn-primary" onclick="gerarResumo()">Finalizar e Gerar Resumo</button>
+      <button type="button" class="btn-word" onclick="salvarEmWord()">Salvar em Word</button>
       <button type="button" class="btn-whatsapp" onclick="enviarWhatsApp()">Enviar WhatsApp</button>
     </div>
   </form>
@@ -669,7 +665,6 @@
   <!-- CAIXA DE RESULTADO -->
   <div id="output-box">
     <h3>Resumo das Respostas</h3>
-    <p style="font-size:0.88rem; color:var(--muted);">Salve em Word para anexar ou envie direto pelo WhatsApp.</p>
     <textarea id="summary-text" readonly></textarea>
 
     <div class="actions">
@@ -683,7 +678,6 @@
 
 <script>
   const NUMERO_WHATSAPP = "5547999215055";
-  let parteWhatsAppAtual = 1;
 
   function toggleBox(id, show) {
     const el = document.getElementById(id);
@@ -714,13 +708,13 @@
       .replace(/"/g, '&quot;');
   }
 
-  function montarPartesResumo() {
+  function montarResumoCompleto() {
     const form = document.getElementById('ds160Form');
     const data = new FormData(form);
     const get = (name) => (data.get(name) || '').trim();
 
-    const parte1 = [
-      "*QUESTIONÁRIO DS-160 (PARTE 1/2)*",
+    const linhas = [
+      "*QUESTIONÁRIO DS-160*",
       "",
       `*01. Primeiro Nome:* ${get('01_primeiro_nome')}`,
       `*02. Sobrenome:* ${get('02_sobrenome')}`,
@@ -731,10 +725,10 @@
     ];
 
     if (get('06_outra_nacionalidade') === 'Sim') {
-      parte1.push(`   • País: ${get('06_pais_nacionalidade')} | Passaporte: ${get('06_passaporte_outro_pais')}`);
+      linhas.push(`   • País: ${get('06_pais_nacionalidade')} | Passaporte: ${get('06_passaporte_outro_pais')}`);
     }
 
-    parte1.push(
+    linhas.push(
       `*07. CPF:* ${get('07_cpf')}`,
       `*08. Mês previsto de chegada:* ${get('08_mes_chegada')}`,
       `*09. Tempo de permanência:* ${get('09_tempo_permanencia')}`,
@@ -744,7 +738,7 @@
     );
 
     if (get('12_pagador') !== 'Eu mesmo(a)') {
-      parte1.push(
+      linhas.push(
         `*13. Dados do Pagador:*`,
         `   • Nome: ${get('13_pagador_nome')} | Relação: ${get('13_pagador_relacao')}`,
         `   • Tel: ${get('13_pagador_telefone')} | Email: ${get('13_pagador_email')}`,
@@ -752,34 +746,33 @@
       );
     }
 
-    parte1.push(`*14. Viajará acompanhado:* ${get('14_viaja_acompanhado')}`);
+    linhas.push(`*14. Viajará acompanhado:* ${get('14_viaja_acompanhado')}`);
     if (get('14_viaja_acompanhado') === 'Sim') {
-      parte1.push(
+      linhas.push(
         `   • Acompanhantes: ${get('14_acompanhantes_lista')}`,
         `*15. Acompanhante já tem Visto:* ${get('15_acompanhante_visto')}`
       );
     }
 
-    parte1.push(`*16. Já foi para os EUA antes:* ${get('16_ja_foi_eua')}`);
+    linhas.push(`*16. Já foi para os EUA antes:* ${get('16_ja_foi_eua')}`);
     if (get('16_ja_foi_eua') === 'Sim') {
-      parte1.push(`*17. Últimas entradas nos EUA:*`);
+      linhas.push(`*17. Últimas entradas nos EUA:*`);
       for (let i = 1; i <= 5; i++) {
-        if (get(`17_entrada_${i}`)) parte1.push(`   ${i} - ${get(`17_entrada_${i}`)}`);
+        if (get(`17_entrada_${i}`)) linhas.push(`   ${i} - ${get(`17_entrada_${i}`)}`);
       }
     }
 
-    parte1.push(`*18. Já teve Visto emitido:* ${get('18_teve_visto')}`);
+    linhas.push(`*18. Já teve Visto emitido:* ${get('18_teve_visto')}`);
     if (get('18_teve_visto') === 'Sim') {
-      parte1.push(`   • Número: ${get('18_visto_numero')} | Emissão: ${get('18_visto_emissao')} | Validade: ${get('18_visto_validade')}`);
+      linhas.push(`   • Número: ${get('18_visto_numero')} | Emissão: ${get('18_visto_emissao')} | Validade: ${get('18_visto_validade')}`);
     }
 
-    parte1.push(`*19. Visto Negado/Revogado/Perdido:* ${get('19_visto_negado')}`);
+    linhas.push(`*19. Visto Negado/Revogado/Perdido:* ${get('19_visto_negado')}`);
     if (get('19_visto_negado') === 'Sim') {
-      parte1.push(`   • Detalhes: ${get('19_visto_negado_detalhes')}`);
+      linhas.push(`   • Detalhes: ${get('19_visto_negado_detalhes')}`);
     }
 
-    const parte2 = [
-      "*QUESTIONÁRIO DS-160 (PARTE 2/2)*",
+    linhas.push(
       "",
       `*20. Endereço Residencial:* ${get('20_endereco_residencial')}`,
       `*21. Celular com DDD:* ${get('21_celular')}`,
@@ -789,38 +782,38 @@
       `*25. Número do Passaporte:* ${get('25_passaporte_num')}`,
       `*26. Emissão/Validade/Cidade Passaporte:* ${get('26_passaporte_emissao')} a ${get('26_passaporte_validade')} (${get('26_passaporte_cidade')})`,
       `*27. Passaporte perdido/roubado:* ${get('27_passaporte_perdido')}`
-    ];
+    );
     if (get('27_passaporte_perdido') === 'Sim') {
-      parte2.push(`   • Detalhes: ${get('27_passaporte_perdido_detalhes')}`);
+      linhas.push(`   • Detalhes: ${get('27_passaporte_perdido_detalhes')}`);
     }
 
-    parte2.push(
+    linhas.push(
       `*28. Pai:* ${get('28_pai_nome')} (Nasc: ${get('28_pai_nasc')})`,
       `   *Mãe:* ${get('28_mae_nome')} (Nasc: ${get('28_mae_nasc')})`,
       `*29. Parente nos EUA:* ${get('29_parente_eua')}`
     );
     if (get('29_parente_eua') === 'Sim') {
-      parte2.push(
+      linhas.push(
         `   • Nome: ${get('29_parente_nome')} (${get('29_parente_relacao')}) - ${get('29_parente_status')}`,
         `   • Tel: ${get('29_parente_tel')} | Email: ${get('29_parente_email')}`,
         `   • Endereço: ${get('29_parente_endereco')}`
       );
     }
 
-    parte2.push(`*30. Pais estão nos EUA:* ${get('30_pais_eua')}`);
+    linhas.push(`*30. Pais estão nos EUA:* ${get('30_pais_eua')}`);
 
     const ec = get('03_estado_civil');
     if (ec === 'Casado(a)' || ec === 'União Estável') {
-      parte2.push(`*31. Cônjuge:* ${get('31_conjuge_nome')} | Nasc: ${get('31_conjuge_nasc')} | Local: ${get('31_conjuge_local')}`);
+      linhas.push(`*31. Cônjuge:* ${get('31_conjuge_nome')} | Nasc: ${get('31_conjuge_nasc')} | Local: ${get('31_conjuge_local')}`);
     }
     if (ec === 'Divorciado(a)' || ec === 'Viúvo(a)') {
-      parte2.push(`*32. Ex-Cônjuge:* ${get('32_ex_nome')} | Nasc: ${get('32_ex_nasc')} (${get('32_ex_cidade')}) | Casamento: ${get('32_data_casamento')} | Divórcio: ${get('32_data_divorcio')}`);
+      linhas.push(`*32. Ex-Cônjuge:* ${get('32_ex_nome')} | Nasc: ${get('32_ex_nasc')} (${get('32_ex_cidade')}) | Casamento: ${get('32_data_casamento')} | Divórcio: ${get('32_data_divorcio')}`);
     }
 
     const sit = get('33_situacao_ocupacional');
-    parte2.push(`*33. Situação Ocupacional:* ${sit}`);
+    linhas.push(`*33. Situação Ocupacional:* ${sit}`);
     if (sit === 'Empregado / Autônomo / Empresário') {
-      parte2.push(
+      linhas.push(
         `   • Cargo: ${get('33_cargo')}`,
         `*34. Empresa:* ${get('34_empresa_nome')}`,
         `*35. Início/Abertura:* ${get('35_data_inicio')}`,
@@ -831,7 +824,7 @@
     }
 
     if (sit === 'Aposentado(a)' || (sit === 'Empregado / Autônomo / Empresário' && get('menos_5_anos') === 'Sim')) {
-      parte2.push(
+      linhas.push(
         `*39. Emprego Anterior:* ${get('39_ant_empresa')} (${get('39_ant_ocupacao')})`,
         `   • Período: ${get('39_ant_admissao')} a ${get('39_ant_demissao')}`,
         `   • Endereço: ${get('39_ant_endereco')} | Tel: ${get('39_ant_telefone')} | Superior: ${get('39_ant_superior')}`
@@ -839,32 +832,28 @@
     }
 
     if (sit === 'Somente Estudante') {
-      parte2.push(
+      linhas.push(
         `*40. Instituição de Ensino:* ${get('40_est_instituicao')} | Curso: ${get('40_est_curso')}`,
         `   • Início: ${get('40_est_inicio')} | Tel: ${get('40_est_tel')}`,
         `   • Endereço: ${get('40_est_endereco')}`
       );
     }
 
-    parte2.push(`*41. Formação Superior/Técnica:* ${get('41_formado')}`);
+    linhas.push(`*41. Formação Superior/Técnica:* ${get('41_formado')}`);
     if (get('41_formado') === 'Sim') {
-      parte2.push(
+      linhas.push(
         `   • Instituição: ${get('41_form_instituicao')} | Curso: ${get('41_form_curso')}`,
         `   • Período: ${get('41_form_inicio')} a ${get('41_form_termino')}`,
         `   • Endereço: ${get('41_form_endereco')}`
       );
     }
 
-    parte2.push(`*42. Fala outras línguas:* ${get('42_outras_linguas')}${get('42_outras_linguas') === 'Sim' ? ' (' + get('42_quais_linguas') + ')' : ''}`);
-    parte2.push(`*43. Viajou para fora nos últimos 5 anos:* ${get('43_viajou_5_anos')}${get('43_viajou_5_anos') === 'Sim' ? ' (' + get('43_quais_paises') + ')' : ''}`);
-    parte2.push(`*44. Endereço para Entrega do Passaporte:* ${get('44_endereco_entrega')}`);
+    linhas.push(`*42. Fala outras línguas:* ${get('42_outras_linguas')}${get('42_outras_linguas') === 'Sim' ? ' (' + get('42_quais_linguas') + ')' : ''}`);
+    linhas.push(`*43. Viajou para fora nos últimos 5 anos:* ${get('43_viajou_5_anos')}${get('43_viajou_5_anos') === 'Sim' ? ' (' + get('43_quais_paises') + ')' : ''}`);
+    linhas.push(`*44. Endereço para Entrega do Passaporte:* ${get('44_endereco_entrega')}`);
 
     const nomeCompleto = [get('01_primeiro_nome'), get('02_sobrenome')].filter(Boolean).join('_') || 'Cliente';
-    const textoParte1 = parte1.join('\n');
-    const textoParte2 = parte2.join('\n');
-    const textoCompleto = textoParte1 + '\n\n' + textoParte2;
-
-    return { textoParte1, textoParte2, textoCompleto, nomeCompleto };
+    return { textoCompleto: linhas.join('\n'), nomeCompleto };
   }
 
   function mostrarStatus(msg, tipo) {
@@ -882,18 +871,17 @@
   }
 
   function gerarResumo() {
-    const partes = montarPartesResumo();
-    document.getElementById('summary-text').value = partes.textoCompleto;
-    parteWhatsAppAtual = 1;
+    const resumo = montarResumoCompleto();
+    document.getElementById('summary-text').value = resumo.textoCompleto;
     const out = document.getElementById('output-box');
     out.style.display = 'block';
     out.scrollIntoView({ behavior: 'smooth' });
-    mostrarStatus('Resumo gerado! Agora você pode salvar em Word ou enviar pelo WhatsApp.', 'ok');
+    mostrarStatus('Resumo completo gerado em uma única parte!', 'ok');
   }
 
-  function salvarEmWord() {
-    const partes = montarPartesResumo();
-    const texto = document.getElementById('summary-text').value || partes.textoCompleto;
+  async function salvarEmWord() {
+    const resumo = montarResumoCompleto();
+    const texto = resumo.textoCompleto;
     document.getElementById('summary-text').value = texto;
     document.getElementById('output-box').style.display = 'block';
 
@@ -916,9 +904,29 @@ ${linhasHtml}
 </body>
 </html>`;
 
+    const nomeArquivo = `DS160_${resumo.nomeCompleto.replace(/[^a-zA-Z0-9_-]/g, '_')}.doc`;
     const blob = new Blob(['\ufeff', htmlWord], { type: 'application/msword;charset=utf-8' });
+
+    if (navigator.canShare && typeof File !== 'undefined') {
+      const arquivo = new File([blob], nomeArquivo, { type: 'application/msword' });
+      if (navigator.canShare({ files: [arquivo] })) {
+        try {
+          await navigator.share({
+            title: 'Questionário DS-160',
+            files: [arquivo]
+          });
+          mostrarStatus(`Arquivo "${nomeArquivo}" compartilhado/salvo! Se não enviou direto, ele também fica na pasta Downloads.`, 'ok');
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') {
+            mostrarStatus(`Compartilhamento cancelado. O arquivo "${nomeArquivo}" pode ser salvo na pasta Downloads.`, 'warn');
+            return;
+          }
+        }
+      }
+    }
+
     const url = URL.createObjectURL(blob);
-    const nomeArquivo = `DS160_${partes.nomeCompleto.replace(/[^a-zA-Z0-9_-]/g, '_')}.doc`;
     const link = document.createElement('a');
     link.href = url;
     link.download = nomeArquivo;
@@ -927,46 +935,33 @@ ${linhasHtml}
     link.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
 
-    mostrarStatus(`Arquivo "${nomeArquivo}" baixado para abrir no Word.`, 'ok');
+    mostrarStatus(`Arquivo "${nomeArquivo}" salvo na pasta Downloads do aparelho (no celular, abra o app Arquivos/Meus Arquivos > Downloads).`, 'ok');
   }
 
   function enviarWhatsApp() {
-    const partes = montarPartesResumo();
-    document.getElementById('summary-text').value = partes.textoCompleto;
+    const resumo = montarResumoCompleto();
+    const texto = resumo.textoCompleto;
+    document.getElementById('summary-text').value = texto;
     document.getElementById('output-box').style.display = 'block';
 
-    const textoParte = parteWhatsAppAtual === 1 ? partes.textoParte1 : partes.textoParte2;
-    const url = montarUrlWhatsApp(textoParte);
-
+    const url = montarUrlWhatsApp(texto);
     if (url.length <= 2000) {
       window.open(url, '_blank', 'noopener,noreferrer');
-      if (parteWhatsAppAtual === 1) {
-        parteWhatsAppAtual = 2;
-        mostrarStatus('Parte 1/2 aberta no WhatsApp. Clique em "Enviar WhatsApp" novamente para enviar a Parte 2/2.', 'ok');
-      } else {
-        parteWhatsAppAtual = 1;
-        mostrarStatus('Parte 2/2 aberta no WhatsApp. Envio concluído!', 'ok');
-      }
+      mostrarStatus('Resumo completo aberto no WhatsApp em uma única mensagem!', 'ok');
       return;
     }
 
     const textarea = document.getElementById('summary-text');
-    textarea.value = textoParte;
     textarea.focus();
     textarea.select();
-    textarea.setSelectionRange(0, textoParte.length);
+    textarea.setSelectionRange(0, texto.length);
 
     if (navigator.clipboard && window.isSecureContext) {
-      navigator.clipboard.writeText(textoParte).catch(() => {});
+      navigator.clipboard.writeText(texto).catch(() => {});
     }
 
-    if (parteWhatsAppAtual === 1) {
-      parteWhatsAppAtual = 2;
-      mostrarStatus('Parte 1/2 selecionada/copiada na caixa para colar no WhatsApp. Clique em "Enviar WhatsApp" de novo para pegar a Parte 2/2.', 'warn');
-    } else {
-      parteWhatsAppAtual = 1;
-      mostrarStatus('Parte 2/2 selecionada/copiada na caixa para colar no WhatsApp.', 'warn');
-    }
+    window.open(montarUrlWhatsApp('*Questionário DS-160* (cole o resumo copiado abaixo)'), '_blank', 'noopener,noreferrer');
+    mostrarStatus('Como o resumo completo é longo para o link do WhatsApp, ele foi copiado/selecionado na caixa para colar de uma só vez.', 'warn');
   }
 </script>
 </body>
