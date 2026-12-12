@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Questionário DS-160 - Preenchimento Interativo</title>
+<title>Questionário DS-160 - Prime Vistos</title>
 <style>
   :root {
     --primary: #1e3a8a;
@@ -15,6 +15,7 @@
     --card: #ffffff;
     --accent: #2563eb;
     --whatsapp: #16a34a;
+    --word: #1d4ed8;
   }
   * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
   body { background: var(--bg); color: var(--text); margin: 0; padding: 16px; line-height: 1.5; }
@@ -47,10 +48,9 @@
     cursor: pointer; transition: opacity 0.2s; text-decoration: none; display: inline-flex; align-items: center; justify-content: center;
   }
   button:hover, a.btn-link:hover { opacity: 0.92; }
-  .btn-primary { background: var(--primary); color: white; flex: 1; min-width: 170px; }
-  .btn-whatsapp { background: var(--whatsapp); color: white; flex: 1; min-width: 160px; }
-  .btn-share { background: #0f766e; color: white; flex: 1; min-width: 160px; }
-  .btn-secondary { background: #e2e8f0; color: var(--text); }
+  .btn-primary { background: var(--primary); color: white; flex: 1; min-width: 180px; }
+  .btn-word { background: var(--word); color: white; flex: 1; min-width: 160px; }
+  .btn-whatsapp { background: var(--whatsapp); color: white; flex: 1; min-width: 170px; }
   #output-box { display: none; margin-top: 24px; background: var(--card); border: 2px solid var(--primary); border-radius: 12px; padding: 20px; }
   #output-box h3 { margin-top: 0; color: var(--primary); }
   #summary-text { width: 100%; height: 320px; font-family: monospace; font-size: 0.85rem; padding: 12px; border: 1px solid var(--border); border-radius: 8px; background: #f8fafc; }
@@ -64,7 +64,7 @@
 <div class="container">
   <header>
     <h1>🇺🇸 Questionário DS-160</h1>
-    <p>Preencha os dados abaixo. Campos complementares serão exibidos automaticamente conforme suas respostas.</p>
+    <p>Preencha os dados abaixo com Atenção! Nesse momento, é só um rascunho. Preencheremos o Formulário Oficial após revisarmos esse Questionário. Campos complementares serão exibidos automaticamente conforme suas respostas.</p>
   </header>
 
   <form id="ds160Form">
@@ -406,7 +406,7 @@
         </div>
         <div class="grid-2" style="margin-top:8px;">
           <input type="text" name="28_mae_nome" placeholder="Nome completo da Mãe">
-          <input type="text" name="28_mae_nasc" placeholder="Data de Nascimento da Mae">
+          <input type="text" name="28_mae_nasc" placeholder="Data de Nascimento da Mãe">
         </div>
       </div>
 
@@ -661,28 +661,20 @@
     </div>
 
     <div class="actions">
-      <button type="button" class="btn-primary" onclick="gerarResumo()">✅ Finalizar e Gerar Resumo</button>
-      <button type="button" class="btn-share" onclick="compartilharNativo()">📤 Compartilhar / WhatsApp</button>
-      <button type="button" class="btn-secondary" onclick="confirmarLimpar()">Limpar Campos</button>
+      <button type="button" class="btn-primary" onclick="gerarResumo()">Finalizar e Gerar Resumo</button>
+      <button type="button" class="btn-whatsapp" onclick="enviarWhatsApp()">Enviar WhatsApp</button>
     </div>
   </form>
 
   <!-- CAIXA DE RESULTADO -->
   <div id="output-box">
-    <h3>📋 Respostas Prontas para Envio</h3>
-    <p style="font-size:0.88rem; color:var(--muted);">No celular, use <strong>Compartilhar</strong> ou envie em <strong>Parte 1</strong> e <strong>Parte 2</strong> para não cortar a mensagem.</p>
+    <h3>Resumo das Respostas</h3>
+    <p style="font-size:0.88rem; color:var(--muted);">Salve em Word para anexar ou envie direto pelo WhatsApp.</p>
     <textarea id="summary-text" readonly></textarea>
 
     <div class="actions">
-      <button type="button" class="btn-share" onclick="compartilharNativo()">📤 Compartilhar Tudo</button>
-      <button type="button" class="btn-primary" onclick="copiarTexto()">📋 Copiar Respostas</button>
-      <button type="button" class="btn-secondary" onclick="selecionarTudo()">Selecionar Tudo</button>
-      <button type="button" class="btn-secondary" onclick="baixarTxt()">💾 Baixar (.txt)</button>
-    </div>
-
-    <div class="actions">
-      <a id="wa-parte1" class="btn-whatsapp btn-link" href="#" target="_blank" rel="noopener noreferrer" onclick="return abrirParteWhatsApp(event, 1)">💬 WhatsApp - Parte 1</a>
-      <a id="wa-parte2" class="btn-whatsapp btn-link" href="#" target="_blank" rel="noopener noreferrer" onclick="return abrirParteWhatsApp(event, 2)">💬 WhatsApp - Parte 2</a>
+      <button type="button" class="btn-word" onclick="salvarEmWord()">Salvar em Word</button>
+      <button type="button" class="btn-whatsapp" onclick="enviarWhatsApp()">Enviar WhatsApp</button>
     </div>
 
     <div id="status-box" class="status-msg"></div>
@@ -691,6 +683,7 @@
 
 <script>
   const NUMERO_WHATSAPP = "5547999215055";
+  let parteWhatsAppAtual = 1;
 
   function toggleBox(id, show) {
     const el = document.getElementById(id);
@@ -713,12 +706,20 @@
     toggleBox('box_emp_anterior', val === 'Aposentado(a)' || (val === 'Empregado / Autônomo / Empresário' && menos5));
   }
 
+  function escaparHtml(texto) {
+    return String(texto || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+  }
+
   function montarPartesResumo() {
     const form = document.getElementById('ds160Form');
     const data = new FormData(form);
     const get = (name) => (data.get(name) || '').trim();
 
-    let parte1 = [
+    const parte1 = [
       "*QUESTIONÁRIO DS-160 (PARTE 1/2)*",
       "",
       `*01. Primeiro Nome:* ${get('01_primeiro_nome')}`,
@@ -777,7 +778,7 @@
       parte1.push(`   • Detalhes: ${get('19_visto_negado_detalhes')}`);
     }
 
-    let parte2 = [
+    const parte2 = [
       "*QUESTIONÁRIO DS-160 (PARTE 2/2)*",
       "",
       `*20. Endereço Residencial:* ${get('20_endereco_residencial')}`,
@@ -858,11 +859,12 @@
     parte2.push(`*43. Viajou para fora nos últimos 5 anos:* ${get('43_viajou_5_anos')}${get('43_viajou_5_anos') === 'Sim' ? ' (' + get('43_quais_paises') + ')' : ''}`);
     parte2.push(`*44. Endereço para Entrega do Passaporte:* ${get('44_endereco_entrega')}`);
 
+    const nomeCompleto = [get('01_primeiro_nome'), get('02_sobrenome')].filter(Boolean).join('_') || 'Cliente';
     const textoParte1 = parte1.join('\n');
     const textoParte2 = parte2.join('\n');
     const textoCompleto = textoParte1 + '\n\n' + textoParte2;
 
-    return { textoParte1, textoParte2, textoCompleto };
+    return { textoParte1, textoParte2, textoCompleto, nomeCompleto };
   }
 
   function mostrarStatus(msg, tipo) {
@@ -879,123 +881,92 @@
       : `https://api.whatsapp.com/send?text=${codificado}`;
   }
 
-  function atualizarLinksWhatsApp(partes) {
-    const l1 = document.getElementById('wa-parte1');
-    const l2 = document.getElementById('wa-parte2');
-    l1.href = montarUrlWhatsApp(partes.textoParte1);
-    l2.href = montarUrlWhatsApp(partes.textoParte2);
-  }
-
   function gerarResumo() {
     const partes = montarPartesResumo();
     document.getElementById('summary-text').value = partes.textoCompleto;
-    atualizarLinksWhatsApp(partes);
+    parteWhatsAppAtual = 1;
     const out = document.getElementById('output-box');
     out.style.display = 'block';
     out.scrollIntoView({ behavior: 'smooth' });
+    mostrarStatus('Resumo gerado! Agora você pode salvar em Word ou enviar pelo WhatsApp.', 'ok');
   }
 
-  function abrirParteWhatsApp(event, numeroParte) {
+  function salvarEmWord() {
+    const partes = montarPartesResumo();
+    const texto = document.getElementById('summary-text').value || partes.textoCompleto;
+    document.getElementById('summary-text').value = texto;
+    document.getElementById('output-box').style.display = 'block';
+
+    const linhasHtml = texto
+      .split('\n')
+      .map(linha => `<p style="margin:0 0 6px 0;font-family:Calibri,Arial,sans-serif;font-size:11pt;">${escaparHtml(linha) || '&nbsp;'}</p>`)
+      .join('');
+
+    const htmlWord = `<!DOCTYPE html>
+<html xmlns:o="urn:schemas-microsoft-com:office:office"
+      xmlns:w="urn:schemas-microsoft-com:office:word"
+      xmlns="http://www.w3.org/TR/REC-html40">
+<head>
+<meta charset="utf-8">
+<title>Questionário DS-160</title>
+</head>
+<body>
+<h2 style="font-family:Calibri,Arial,sans-serif;color:#1e3a8a;">Questionário DS-160</h2>
+${linhasHtml}
+</body>
+</html>`;
+
+    const blob = new Blob(['\ufeff', htmlWord], { type: 'application/msword;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const nomeArquivo = `DS160_${partes.nomeCompleto.replace(/[^a-zA-Z0-9_-]/g, '_')}.doc`;
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = nomeArquivo;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+    mostrarStatus(`Arquivo "${nomeArquivo}" baixado para abrir no Word.`, 'ok');
+  }
+
+  function enviarWhatsApp() {
     const partes = montarPartesResumo();
     document.getElementById('summary-text').value = partes.textoCompleto;
     document.getElementById('output-box').style.display = 'block';
-    atualizarLinksWhatsApp(partes);
 
-    const textoEscolhido = numeroParte === 1 ? partes.textoParte1 : partes.textoParte2;
-    const url = montarUrlWhatsApp(textoEscolhido);
+    const textoParte = parteWhatsAppAtual === 1 ? partes.textoParte1 : partes.textoParte2;
+    const url = montarUrlWhatsApp(textoParte);
 
-    if (url.length > 2000) {
-      if (event) event.preventDefault();
-      copiarTexto();
-      mostrarStatus(`A Parte ${numeroParte} ficou grande para abrir direto no WhatsApp. O resumo foi copiado/selecionado para você colar na conversa.`, 'warn');
-      return false;
-    }
-
-    mostrarStatus(`Abrindo WhatsApp (Parte ${numeroParte})... Se não abrir dentro do visualizador de arquivos, use Compartilhar ou Copiar Respostas.`, 'ok');
-    return true;
-  }
-
-  async function compartilharNativo() {
-    const partes = montarPartesResumo();
-    document.getElementById('summary-text').value = partes.textoCompleto;
-    atualizarLinksWhatsApp(partes);
-    document.getElementById('output-box').style.display = 'block';
-
-    if (navigator.share) {
-      try {
-        await navigator.share({
-          title: 'Questionário DS-160',
-          text: partes.textoCompleto
-        });
-        mostrarStatus('Menu de compartilhamento aberto!', 'ok');
-        return;
-      } catch (err) {
-        if (err && err.name === 'AbortError') {
-          mostrarStatus('Compartilhamento cancelado.', 'warn');
-          return;
-        }
-      }
-    }
-
-    await copiarTexto();
-    mostrarStatus('Compartilhamento direto indisponível neste ambiente. Respostas copiadas/selecionadas para colar no WhatsApp.', 'warn');
-  }
-
-  function selecionarTudo() {
-    const textarea = document.getElementById('summary-text');
-    if (!textarea.value) textarea.value = montarPartesResumo().textoCompleto;
-    textarea.focus();
-    textarea.setSelectionRange(0, textarea.value.length);
-    mostrarStatus('Texto selecionado! Toque em Copiar no menu do celular.', 'ok');
-  }
-
-  async function copiarTexto() {
-    const textarea = document.getElementById('summary-text');
-    if (!textarea.value) textarea.value = montarPartesResumo().textoCompleto;
-    const texto = textarea.value;
-
-    try {
-      if (navigator.clipboard && window.isSecureContext) {
-        await navigator.clipboard.writeText(texto);
-        mostrarStatus('Respostas copiadas com sucesso!', 'ok');
-        return;
-      }
-    } catch (e) {}
-
-    try {
-      textarea.focus();
-      textarea.select();
-      textarea.setSelectionRange(0, texto.length);
-      const ok = document.execCommand('copy');
-      if (ok) {
-        mostrarStatus('Respostas copiadas com sucesso!', 'ok');
+    if (url.length <= 2000) {
+      window.open(url, '_blank', 'noopener,noreferrer');
+      if (parteWhatsAppAtual === 1) {
+        parteWhatsAppAtual = 2;
+        mostrarStatus('Parte 1/2 aberta no WhatsApp. Clique em "Enviar WhatsApp" novamente para enviar a Parte 2/2.', 'ok');
       } else {
-        mostrarStatus('Este visualizador bloqueou a cópia automática. O texto está selecionado: pressione e segure para copiar.', 'warn');
+        parteWhatsAppAtual = 1;
+        mostrarStatus('Parte 2/2 aberta no WhatsApp. Envio concluído!', 'ok');
       }
-    } catch (e) {
-      mostrarStatus('Selecione o texto na caixa e toque em Copiar.', 'warn');
+      return;
     }
-  }
 
-  function baixarTxt() {
-    const text = document.getElementById('summary-text').value || montarPartesResumo().textoCompleto;
-    const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = 'Respostas_DS160.txt';
-    a.click();
-  }
+    const textarea = document.getElementById('summary-text');
+    textarea.value = textoParte;
+    textarea.focus();
+    textarea.select();
+    textarea.setSelectionRange(0, textoParte.length);
 
-  function confirmarLimpar() {
-    const certeza = confirm('Tem certeza de que deseja limpar todos os campos preenchidos?');
-    if (!certeza) return;
-    document.getElementById('ds160Form').reset();
-    document.querySelectorAll('.conditional').forEach(el => el.classList.remove('visible'));
-    document.getElementById('box_trabalho_atual').classList.add('visible');
-    document.getElementById('output-box').style.display = 'none';
-    const status = document.getElementById('status-box');
-    status.className = 'status-msg';
-    status.textContent = '';
+    if (navigator.clipboard && window.isSecureContext) {
+      navigator.clipboard.writeText(textoParte).catch(() => {});
+    }
+
+    if (parteWhatsAppAtual === 1) {
+      parteWhatsAppAtual = 2;
+      mostrarStatus('Parte 1/2 selecionada/copiada na caixa para colar no WhatsApp. Clique em "Enviar WhatsApp" de novo para pegar a Parte 2/2.', 'warn');
+    } else {
+      parteWhatsAppAtual = 1;
+      mostrarStatus('Parte 2/2 selecionada/copiada na caixa para colar no WhatsApp.', 'warn');
+    }
   }
 </script>
 </body>
