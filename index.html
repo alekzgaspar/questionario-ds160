@@ -63,8 +63,8 @@
 
 <div class="container">
   <header>
-    <h1>🇺🇸 PRIME VISTOS - Questionário DS-160</h1>
-    <p>Preencha os dados abaixo com atenção! Nesse momento,é só um rascunho. Preencheremos o Formulário Oficial após revisarmos esse Questionário, corrigindo-o caso necessário. Campos complementares serão exibidos automaticamente conforme suas respostas.</p>
+    <h1>🇺🇸 Questionário DS-160</h1>
+    <p>Preencha os dados abaixo com Atenção! Nesse momento, é só um rascunho. Preencheremos o Formulário Oficial após revisarmos esse Questionário, corrigindo-o, caso necessário. Campos complementares serão exibidos automaticamente conforme suas respostas.</p>
   </header>
 
   <form id="ds160Form">
@@ -73,15 +73,9 @@
     <div class="section">
       <div class="section-title">1. Dados Pessoais e Documentos</div>
 
-      <div class="grid-2">
-        <div class="field">
-          <label><span class="q-num">01</span> Primeiro Nome <span class="hint">Como está no passaporte</span></label>
-          <input type="text" name="01_primeiro_nome" placeholder="Ex: JOAO">
-        </div>
-        <div class="field">
-          <label><span class="q-num">02</span> Sobrenome <span class="hint">Como está no passaporte</span></label>
-          <input type="text" name="02_sobrenome" placeholder="Ex: SILVA SANTOS">
-        </div>
+      <div class="field">
+        <label><span class="q-num">01</span> Nome Completo <span class="hint">Como está no passaporte</span></label>
+        <input type="text" name="01_nome_completo" placeholder="Ex: JOAO SILVA SANTOS">
       </div>
 
       <div class="grid-2">
@@ -97,7 +91,7 @@
           </select>
         </div>
         <div class="field">
-          <label><span class="q-num">04</span> Data de Nascimento <span class="hint">dd/mm/aaaa</span></label>
+          <label><span class="q-num">04</span> Data de Nascimento</label>
           <input type="text" name="04_data_nascimento" placeholder="dd/mm/aaaa">
         </div>
       </div>
@@ -296,18 +290,14 @@
         </div>
 
         <div id="box_visto_ant" class="conditional">
-          <div class="field">
-            <label>Número do Visto <span class="hint">Número em vermelho embaixo no lado direito do visto</span></label>
-            <input type="text" name="18_visto_numero">
-          </div>
           <div class="grid-2">
             <div class="field">
-              <label>Data de Emissão <span class="hint">dd/mm/aaaa</span></label>
-              <input type="text" name="18_visto_emissao" placeholder="dd/mm/aaaa">
+              <label>Número do Visto <span class="hint">Número em vermelho embaixo no lado direito do visto</span></label>
+              <input type="text" name="18_visto_numero">
             </div>
             <div class="field">
-              <label>Data de Validade <span class="hint">dd/mm/aaaa</span></label>
-              <input type="text" name="18_visto_validade" placeholder="dd/mm/aaaa">
+              <label>Data de Emissão do Visto</label>
+              <input type="text" name="18_visto_emissao" placeholder="dd/mm/aaaa">
             </div>
           </div>
         </div>
@@ -471,7 +461,7 @@
       <div class="field">
         <label><span class="q-num">33</span> Situação Ocupacional Atual</label>
         <select name="33_situacao_ocupacional" id="sitOcupacional" onchange="toggleOcupacao()">
-          <option value="Empregado / Autônomo / Empresário">Empregado / Autônomo / Empresário</option>
+          <option value="Empregado / Empresário">Empregado / Empresário</option>
           <option value="Somente Estudante">Somente Estudante</option>
           <option value="Aposentado(a)">Aposentado(a)</option>
           <option value="Do Lar / Desempregado(a)">Do Lar / Desempregado(a)</option>
@@ -491,7 +481,7 @@
         </div>
         <div class="grid-2">
           <div class="field">
-            <label><span class="q-num">35</span> Data de Início / Abertura <span class="hint">dd/mm/aaaa</span></label>
+            <label><span class="q-num">35</span> Data de Admissão / Abertura da Empresa</label>
             <input type="text" name="35_data_inicio" placeholder="dd/mm/aaaa">
           </div>
           <div class="field">
@@ -693,19 +683,151 @@
 
   function toggleOcupacao() {
     const val = document.getElementById('sitOcupacional').value;
-    toggleBox('box_trabalho_atual', val === 'Empregado / Autônomo / Empresário');
+    toggleBox('box_trabalho_atual', val === 'Empregado / Empresário');
     toggleBox('box_estudante', val === 'Somente Estudante');
 
     const menos5 = document.querySelector('input[name="menos_5_anos"]:checked')?.value === 'Sim';
-    toggleBox('box_emp_anterior', val === 'Aposentado(a)' || (val === 'Empregado / Autônomo / Empresário' && menos5));
+    toggleBox('box_emp_anterior', val === 'Aposentado(a)' || (val === 'Empregado / Empresário' && menos5));
   }
 
-  function escaparHtml(texto) {
+  function escaparXml(texto) {
     return String(texto || '')
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;')
-      .replace(/"/g, '&quot;');
+      .replace(/"/g, '&quot;')
+      .replace(/'/g, '&apos;');
+  }
+
+  const CRC_TABLE = (() => {
+    const table = new Uint32Array(256);
+    for (let i = 0; i < 256; i++) {
+      let c = i;
+      for (let k = 0; k < 8; k++) {
+        c = (c & 1) ? (0xEDB88320 ^ (c >>> 1)) : (c >>> 1);
+      }
+      table[i] = c >>> 0;
+    }
+    return table;
+  })();
+
+  function crc32(bytes) {
+    let crc = 0xFFFFFFFF;
+    for (let i = 0; i < bytes.length; i++) {
+      crc = CRC_TABLE[(crc ^ bytes[i]) & 0xFF] ^ (crc >>> 8);
+    }
+    return (crc ^ 0xFFFFFFFF) >>> 0;
+  }
+
+  function criarZipDocx(entries) {
+    const encoder = new TextEncoder();
+    const localParts = [];
+    const centralParts = [];
+    let offset = 0;
+
+    for (const entry of entries) {
+      const nameBytes = encoder.encode(entry.name);
+      const dataBytes = encoder.encode(entry.content);
+      const crc = crc32(dataBytes);
+      const size = dataBytes.length;
+
+      const localHeader = new Uint8Array(30 + nameBytes.length);
+      const lv = new DataView(localHeader.buffer);
+      lv.setUint32(0, 0x04034B50, true);
+      lv.setUint16(4, 20, true);
+      lv.setUint16(6, 0x0800, true);
+      lv.setUint16(8, 0, true);
+      lv.setUint16(10, 0, true);
+      lv.setUint16(12, 0, true);
+      lv.setUint32(14, crc, true);
+      lv.setUint32(18, size, true);
+      lv.setUint32(22, size, true);
+      lv.setUint16(26, nameBytes.length, true);
+      lv.setUint16(28, 0, true);
+      localHeader.set(nameBytes, 30);
+
+      localParts.push(localHeader, dataBytes);
+
+      const centralHeader = new Uint8Array(46 + nameBytes.length);
+      const cv = new DataView(centralHeader.buffer);
+      cv.setUint32(0, 0x02014B50, true);
+      cv.setUint16(4, 20, true);
+      cv.setUint16(6, 20, true);
+      cv.setUint16(8, 0x0800, true);
+      cv.setUint16(10, 0, true);
+      cv.setUint16(12, 0, true);
+      cv.setUint16(14, 0, true);
+      cv.setUint32(16, crc, true);
+      cv.setUint32(20, size, true);
+      cv.setUint32(24, size, true);
+      cv.setUint16(28, nameBytes.length, true);
+      cv.setUint16(30, 0, true);
+      cv.setUint16(32, 0, true);
+      cv.setUint16(34, 0, true);
+      cv.setUint16(36, 0, true);
+      cv.setUint32(38, 0, true);
+      cv.setUint32(42, offset, true);
+      centralHeader.set(nameBytes, 46);
+
+      centralParts.push(centralHeader);
+      offset += localHeader.length + dataBytes.length;
+    }
+
+    const centralSize = centralParts.reduce((acc, part) => acc + part.length, 0);
+    const eocd = new Uint8Array(22);
+    const ev = new DataView(eocd.buffer);
+    ev.setUint32(0, 0x06054B50, true);
+    ev.setUint16(4, 0, true);
+    ev.setUint16(6, 0, true);
+    ev.setUint16(8, entries.length, true);
+    ev.setUint16(10, entries.length, true);
+    ev.setUint32(12, centralSize, true);
+    ev.setUint32(16, offset, true);
+    ev.setUint16(20, 0, true);
+
+    return new Blob([...localParts, ...centralParts, eocd], {
+      type: "application/vnd.openxmlformats-officedocument.wordprocessingml.document"
+    });
+  }
+
+  function gerarBlobDocx(texto) {
+    const paragrafos = texto.split('\n').map((linha, idx) => {
+      const isTitulo = idx === 0;
+      const runProps = isTitulo
+        ? `<w:rPr><w:b/><w:color w:val="1E3A8A"/><w:sz w:val="28"/><w:szCs w:val="28"/></w:rPr>`
+        : `<w:rPr><w:sz w:val="22"/><w:szCs w:val="22"/></w:rPr>`;
+      const textoLimpo = linha.replace(/\*/g, '');
+      return `<w:p><w:r>${runProps}<w:t xml:space="preserve">${escaparXml(textoLimpo)}</w:t></w:r></w:p>`;
+    }).join('');
+
+    const contentTypes = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types">
+  <Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/>
+  <Default Extension="xml" ContentType="application/xml"/>
+  <Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/>
+</Types>`;
+
+    const rels = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+  <Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/>
+</Relationships>`;
+
+    const documentXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
+<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+  <w:body>
+    ${paragrafos}
+    <w:sectPr>
+      <w:pgSz w:w="12240" w:h="15840"/>
+      <w:pgMar w:top="1440" w:right="1440" w:bottom="1440" w:left="1440"/>
+    </w:sectPr>
+  </w:body>
+</w:document>`;
+
+    return criarZipDocx([
+      { name: "[Content_Types].xml", content: contentTypes },
+      { name: "_rels/.rels", content: rels },
+      { name: "word/document.xml", content: documentXml }
+    ]);
   }
 
   function montarResumoCompleto() {
@@ -716,8 +838,7 @@
     const linhas = [
       "*QUESTIONÁRIO DS-160*",
       "",
-      `*01. Primeiro Nome:* ${get('01_primeiro_nome')}`,
-      `*02. Sobrenome:* ${get('02_sobrenome')}`,
+      `*01. Nome Completo:* ${get('01_nome_completo')}`,
       `*03. Estado Civil:* ${get('03_estado_civil')}`,
       `*04. Data de Nascimento:* ${get('04_data_nascimento')}`,
       `*05. Cidade/Estado de Nascimento:* ${get('05_local_nascimento')}`,
@@ -764,7 +885,7 @@
 
     linhas.push(`*18. Já teve Visto emitido:* ${get('18_teve_visto')}`);
     if (get('18_teve_visto') === 'Sim') {
-      linhas.push(`   • Número: ${get('18_visto_numero')} | Emissão: ${get('18_visto_emissao')} | Validade: ${get('18_visto_validade')}`);
+      linhas.push(`   • Número: ${get('18_visto_numero')} | Data de Emissão: ${get('18_visto_emissao')}`);
     }
 
     linhas.push(`*19. Visto Negado/Revogado/Perdido:* ${get('19_visto_negado')}`);
@@ -812,18 +933,18 @@
 
     const sit = get('33_situacao_ocupacional');
     linhas.push(`*33. Situação Ocupacional:* ${sit}`);
-    if (sit === 'Empregado / Autônomo / Empresário') {
+    if (sit === 'Empregado / Empresário') {
       linhas.push(
         `   • Cargo: ${get('33_cargo')}`,
         `*34. Empresa:* ${get('34_empresa_nome')}`,
-        `*35. Início/Abertura:* ${get('35_data_inicio')}`,
+        `*35. Data de Admissão / Abertura da Empresa:* ${get('35_data_inicio')}`,
         `*36. Endereço Comercial:* ${get('36_endereco_comercial')}`,
         `*37. Telefone Comercial:* ${get('37_tel_comercial')}`,
         `*38. Renda Mensal Bruta:* R$ ${get('38_renda')}`
       );
     }
 
-    if (sit === 'Aposentado(a)' || (sit === 'Empregado / Autônomo / Empresário' && get('menos_5_anos') === 'Sim')) {
+    if (sit === 'Aposentado(a)' || (sit === 'Empregado / Empresário' && get('menos_5_anos') === 'Sim')) {
       linhas.push(
         `*39. Emprego Anterior:* ${get('39_ant_empresa')} (${get('39_ant_ocupacao')})`,
         `   • Período: ${get('39_ant_admissao')} a ${get('39_ant_demissao')}`,
@@ -852,7 +973,7 @@
     linhas.push(`*43. Viajou para fora nos últimos 5 anos:* ${get('43_viajou_5_anos')}${get('43_viajou_5_anos') === 'Sim' ? ' (' + get('43_quais_paises') + ')' : ''}`);
     linhas.push(`*44. Endereço para Entrega do Passaporte:* ${get('44_endereco_entrega')}`);
 
-    const nomeCompleto = [get('01_primeiro_nome'), get('02_sobrenome')].filter(Boolean).join('_') || 'Cliente';
+    const nomeCompleto = get('01_nome_completo') || 'Cliente';
     return { textoCompleto: linhas.join('\n'), nomeCompleto };
   }
 
@@ -860,6 +981,29 @@
     const box = document.getElementById('status-box');
     box.textContent = msg;
     box.className = 'status-msg ' + (tipo === 'ok' ? 'status-ok' : 'status-warn');
+  }
+
+  async function copiarTextoSeguro(texto) {
+    if (navigator.clipboard && window.isSecureContext) {
+      try {
+        await navigator.clipboard.writeText(texto);
+        return true;
+      } catch (_) {}
+    }
+    try {
+      const temp = document.createElement('textarea');
+      temp.value = texto;
+      temp.style.position = 'fixed';
+      temp.style.opacity = '0';
+      document.body.appendChild(temp);
+      temp.focus();
+      temp.select();
+      const ok = document.execCommand('copy');
+      temp.remove();
+      return ok;
+    } catch (_) {
+      return false;
+    }
   }
 
   function montarUrlWhatsApp(texto) {
@@ -885,48 +1029,31 @@
     document.getElementById('summary-text').value = texto;
     document.getElementById('output-box').style.display = 'block';
 
-    const linhasHtml = texto
-      .split('\n')
-      .map(linha => `<p style="margin:0 0 6px 0;font-family:Calibri,Arial,sans-serif;font-size:11pt;">${escaparHtml(linha) || '&nbsp;'}</p>`)
-      .join('');
-
-    const htmlWord = `<!DOCTYPE html>
-<html xmlns:o="urn:schemas-microsoft-com:office:office"
-      xmlns:w="urn:schemas-microsoft-com:office:word"
-      xmlns="http://www.w3.org/TR/REC-html40">
-<head>
-<meta charset="utf-8">
-<title>Questionário DS-160</title>
-</head>
-<body>
-<h2 style="font-family:Calibri,Arial,sans-serif;color:#1e3a8a;">Questionário DS-160</h2>
-${linhasHtml}
-</body>
-</html>`;
-
-    const nomeArquivo = `DS160_${resumo.nomeCompleto.replace(/[^a-zA-Z0-9_-]/g, '_')}.doc`;
-    const blob = new Blob(['\ufeff', htmlWord], { type: 'application/msword;charset=utf-8' });
+    const nomeArquivo = `DS160_${resumo.nomeCompleto.replace(/[^a-zA-Z0-9_-]/g, '_')}.docx`;
+    const docxBlob = gerarBlobDocx(texto);
 
     if (navigator.canShare && typeof File !== 'undefined') {
-      const arquivo = new File([blob], nomeArquivo, { type: 'application/msword' });
+      const arquivo = new File([docxBlob], nomeArquivo, {
+        type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+      });
       if (navigator.canShare({ files: [arquivo] })) {
         try {
           await navigator.share({
             title: 'Questionário DS-160',
             files: [arquivo]
           });
-          mostrarStatus(`Arquivo "${nomeArquivo}" compartilhado/salvo! Se não enviou direto, ele também fica na pasta Downloads.`, 'ok');
+          mostrarStatus(`Arquivo "${nomeArquivo}" (.docx) compartilhado com sucesso!`, 'ok');
           return;
         } catch (err) {
           if (err && err.name === 'AbortError') {
-            mostrarStatus(`Compartilhamento cancelado. O arquivo "${nomeArquivo}" pode ser salvo na pasta Downloads.`, 'warn');
+            mostrarStatus(`Compartilhamento cancelado. O arquivo "${nomeArquivo}" (.docx) também pode ser baixado na pasta Downloads.`, 'warn');
             return;
           }
         }
       }
     }
 
-    const url = URL.createObjectURL(blob);
+    const url = URL.createObjectURL(docxBlob);
     const link = document.createElement('a');
     link.href = url;
     link.download = nomeArquivo;
@@ -935,33 +1062,41 @@ ${linhasHtml}
     link.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
 
-    mostrarStatus(`Arquivo "${nomeArquivo}" salvo na pasta Downloads do aparelho (no celular, abra o app Arquivos/Meus Arquivos > Downloads).`, 'ok');
+    mostrarStatus(`Arquivo "${nomeArquivo}" (.docx) salvo na pasta Downloads do aparelho.`, 'ok');
   }
 
-  function enviarWhatsApp() {
+  async function enviarWhatsApp() {
     const resumo = montarResumoCompleto();
     const texto = resumo.textoCompleto;
-    document.getElementById('summary-text').value = texto;
+    const textarea = document.getElementById('summary-text');
+    textarea.value = texto;
     document.getElementById('output-box').style.display = 'block';
 
-    const url = montarUrlWhatsApp(texto);
-    if (url.length <= 2000) {
-      window.open(url, '_blank', 'noopener,noreferrer');
-      mostrarStatus('Resumo completo aberto no WhatsApp em uma única mensagem!', 'ok');
-      return;
-    }
-
-    const textarea = document.getElementById('summary-text');
+    const copiou = await copiarTextoSeguro(texto);
     textarea.focus();
     textarea.select();
     textarea.setSelectionRange(0, texto.length);
 
-    if (navigator.clipboard && window.isSecureContext) {
-      navigator.clipboard.writeText(texto).catch(() => {});
+    const urlCompleta = montarUrlWhatsApp(texto);
+    if (urlCompleta.length <= 2000) {
+      window.open(urlCompleta, '_blank', 'noopener,noreferrer');
+      mostrarStatus(
+        copiou
+          ? 'WhatsApp aberto com o resumo e o texto também foi copiado!'
+          : 'WhatsApp aberto com o resumo!',
+        'ok'
+      );
+      return;
     }
 
-    window.open(montarUrlWhatsApp('*Questionário DS-160* (cole o resumo copiado abaixo)'), '_blank', 'noopener,noreferrer');
-    mostrarStatus('Como o resumo completo é longo para o link do WhatsApp, ele foi copiado/selecionado na caixa para colar de uma só vez.', 'warn');
+    const urlCurta = montarUrlWhatsApp('*Questionário DS-160* (cole o resumo copiado abaixo)');
+    window.open(urlCurta, '_blank', 'noopener,noreferrer');
+    mostrarStatus(
+      copiou
+        ? 'Resumo longo demais para o link direto: o texto inteiro foi copiado! No WhatsApp, toque na mensagem e cole.'
+        : 'Resumo longo demais para o link direto: o texto inteiro está selecionado na caixa abaixo para você copiar e colar no WhatsApp.',
+      'warn'
+    );
   }
 </script>
 </body>
