@@ -1,109 +1,309 @@
-<script>
-  const NUMERO_WHATSAPP = "5547999215055";
-
-  function toggleBox(id, show) {
-    const el = document.getElementById(id);
-    if (!el) return;
-    el.classList.toggle('visible', Boolean(show));
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Questionário DS-160 - Preenchimento Interativo</title>
+<style>
+  :root {
+    --primary: #1e3a8a;
+    --primary-light: #eff6ff;
+    --border: #cbd5e1;
+    --text: #1e293b;
+    --muted: #64748b;
+    --bg: #f8fafc;
+    --card: #ffffff;
+    --accent: #2563eb;
+    --whatsapp: #16a34a;
+    --word: #1d4ed8;
   }
-
-  function toggleEstadoCivil() {
-    const val = document.getElementById('estadoCivil')?.value || '';
-    toggleBox('box_conjuge', val === 'Casado(a)' || val === 'União Estável');
-    toggleBox('box_ex_conjuge', val === 'Divorciado(a)' || val === 'Viúvo(a)');
+  * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  body { background: var(--bg); color: var(--text); margin: 0; padding: 16px; line-height: 1.5; }
+  .container { max-width: 720px; margin: 0 auto; }
+  header { background: var(--primary); color: white; padding: 20px; border-radius: 12px; margin-bottom: 20px; }
+  header h1 { margin: 0 0 6px 0; font-size: 1.4rem; }
+  header p { margin: 0; font-size: 0.9rem; opacity: 0.9; }
+  .section { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 20px; margin-bottom: 18px; box-shadow: 0 1px 3px rgba(0,0,0,0.04); }
+  .section-title { font-size: 1.1rem; font-weight: 700; color: var(--primary); margin: 0 0 16px 0; padding-bottom: 8px; border-bottom: 2px solid var(--primary-light); }
+  .field { margin-bottom: 16px; }
+  .field:last-child { margin-bottom: 0; }
+  label { display: block; font-weight: 600; font-size: 0.92rem; margin-bottom: 5px; }
+  .q-num { display: inline-block; background: var(--primary-light); color: var(--primary); font-weight: 700; padding: 1px 6px; border-radius: 4px; font-size: 0.8rem; margin-right: 6px; }
+  .hint { display: block; font-size: 0.8rem; color: var(--muted); font-weight: 400; margin-top: 2px; }
+  input[type="text"], input[type="email"], input[type="tel"], input[type="number"], select, textarea {
+    width: 100%; padding: 10px 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 0.95rem; color: var(--text); background: #fff; transition: border-color 0.2s;
   }
-
-  function toggleOcupacao() {
-    const val = document.getElementById('sitOcupacional')?.value || '';
-    const isTrabalhando = val === 'Empregado' || val === 'Empresário' || val === 'Servidor Público';
-    toggleBox('box_trabalho_atual', isTrabalhando);
-    toggleBox('box_estudante', val === 'Somente Estudante');
-
-    const menos5 = document.querySelector('input[name="menos_5_anos"]:checked')?.value === 'Sim';
-    toggleBox('box_emp_anterior', val === 'Aposentado(a)' || (isTrabalhando && menos5));
+  input:focus, select:focus, textarea:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.12); }
+  .radio-group { display: flex; gap: 16px; flex-wrap: wrap; margin-top: 6px; }
+  .radio-option { display: flex; align-items: center; gap: 6px; font-weight: 500; font-size: 0.92rem; cursor: pointer; }
+  .radio-option input { width: auto; margin: 0; }
+  .conditional { background: #f1f5f9; border-left: 4px solid var(--accent); padding: 14px; border-radius: 0 8px 8px 0; margin-top: 10px; display: none; }
+  .conditional.visible { display: block; animation: fadeIn 0.25s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: translateY(0); } }
+  .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 540px) { .grid-2 { grid-template-columns: 1fr; } }
+  .actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; align-items: center; }
+  button {
+    padding: 12px 16px; border: none; border-radius: 8px; font-weight: 600; font-size: 0.92rem;
+    cursor: pointer; transition: opacity 0.2s; display: inline-flex; align-items: center; justify-content: center;
   }
+  button:hover { opacity: 0.92; }
+  .btn-primary { background: var(--primary); color: white; flex: 1; min-width: 180px; }
+  .btn-word { background: var(--word); color: white; flex: 1; min-width: 160px; }
+  .btn-whatsapp { background: var(--whatsapp); color: white; flex: 1; min-width: 170px; }
+  #output-box { display: none; margin-top: 24px; background: var(--card); border: 2px solid var(--primary); border-radius: 12px; padding: 20px; }
+  #output-box h3 { margin-top: 0; color: var(--primary); }
+  #summary-text { width: 100%; height: 340px; font-family: monospace; font-size: 0.85rem; padding: 12px; border: 1px solid var(--border); border-radius: 8px; background: #f8fafc; }
+  .status-msg { font-weight: 600; font-size: 0.88rem; margin-top: 12px; padding: 10px 12px; border-radius: 8px; display: none; }
+  .status-ok { background: #dcfce7; color: #166534; display: block; }
+</style>
+</head>
+<body>
 
-  function getField(name) {
-    const form = document.getElementById('ds160Form');
-    if (!form) return '';
-    const radios = form.querySelectorAll(`input[type="radio"][name="${name}"]`);
-    if (radios.length) {
-      const checked = Array.from(radios).find(r => r.checked);
-      return checked ? checked.value.trim() : '';
-    }
-    const el = form.elements[name];
-    return el && typeof el.value === 'string' ? el.value.trim() : '';
-  }
+<div class="container">
+  <header>
+    <h1>Questionário DS-160</h1>
+    <p>Preencha os dados abaixo. Campos complementares serão exibidos automaticamente conforme as suas respostas.</p>
+  </header>
 
-  function montarResumo() {
-    const ec = getField('03_estado_civil');
-    const sit = getField('33_situacao_ocupacional');
-    const isTrabalhando = sit === 'Empregado' || sit === 'Empresário' || sit === 'Servidor Público';
-    const menos5 = getField('menos_5_anos') === 'Sim';
-    const linhas = [
-      'QUESTIONÁRIO DS-160 - RESUMO',
-      `01. Nome Completo: ${getField('01_nome_completo')}`,
-      `02. Estado Civil: ${ec}`,
-      `03. Data de Nascimento: ${getField('04_data_nascimento')}`,
-      `04. Cidade/UF Nascimento: ${getField('05_local_nascimento')}`,
-      `05. CPF: ${getField('07_cpf')}`,
-      `06. Outra Nacionalidade: ${getField('06_outra_nacionalidade')}`
-    ];
+  <form id="ds160Form">
 
-    if (ec === 'Casado(a)' || ec === 'União Estável') {
-      linhas.push(`   Cônjuge: ${getField('31_conjuge_nome')} | Nasc: ${getField('31_conjuge_nasc')} | Local: ${getField('31_conjuge_local')}`);
-    }
-    if (ec === 'Divorciado(a)' || ec === 'Viúvo(a)') {
-      linhas.push(`   Ex-Cônjuge: ${getField('32_ex_nome')} | Casamento: ${getField('32_data_casamento')} | Divórcio/Óbito: ${getField('32_data_divorcio')}`);
-    }
+    <!-- SEÇÃO 1 -->
+    <div class="section">
+      <div class="section-title">1. Dados Pessoais e Documentos</div>
 
-    linhas.push(
-      `27. Situação Ocupacional: ${sit}`,
-      ...(isTrabalhando ? [
-        `   Cargo: ${getField('33_cargo')} | Empresa/Órgão: ${getField('34_empresa_nome')}`,
-        `   Início: ${getField('35_data_inicio')} | Renda: R$ ${getField('38_renda')}`
-      ] : []),
-      ...((sit === 'Aposentado(a)' || (isTrabalhando && menos5)) ? [
-        `   Emprego Anterior: ${getField('39_ant_empresa')} (${getField('39_ant_ocupacao')})`
-      ] : []),
-      `29. Estudando curso superior: ${getField('41b_estudando_superior')}${getField('41b_estudando_superior') === 'Sim' ? ' - ' + getField('41b_curso_atual') : ''}`
-    );
+      <div class="field">
+        <label><span class="q-num">01</span> Nome Completo <span class="hint">Como está no passaporte</span></label>
+        <input type="text" name="01_nome_completo" placeholder="Ex: JOAO SILVA SANTOS">
+      </div>
 
-    return linhas.join('\n');
-  }
+      <div class="grid-2">
+        <div class="field">
+          <label><span class="q-num">02</span> Estado Civil</label>
+          <select name="03_estado_civil" id="estadoCivil" onchange="toggleEstadoCivil()">
+            <option value="">Selecione...</option>
+            <option value="Solteiro(a)">Solteiro(a)</option>
+            <option value="Casado(a)">Casado(a)</option>
+            <option value="União Estável">União Estável</option>
+            <option value="Divorciado(a)">Divorciado(a)</option>
+            <option value="Viúvo(a)">Viúvo(a)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label><span class="q-num">03</span> Data de Nascimento</label>
+          <input type="text" name="04_data_nascimento" placeholder="dd/mm/aaaa">
+        </div>
+      </div>
 
-  function gerarResumo() {
-    const resumo = montarResumo();
-    const box = document.getElementById('output-box');
-    const ta = document.getElementById('summary-text');
-    if (ta) ta.value = resumo;
-    if (box) box.style.display = 'block';
-    return resumo;
-  }
+      <div class="grid-2">
+        <div class="field">
+          <label><span class="q-num">04</span> Cidade e Estado de Nascimento</label>
+          <input type="text" name="05_local_nascimento" placeholder="Ex: Curitiba - PR">
+        </div>
+        <div class="field">
+          <label><span class="q-num">05</span> CPF <span class="hint">SEM ponto e SEM traço</span></label>
+          <input type="text" name="07_cpf" maxlength="11" oninput="this.value=this.value.replace(/\D/g,'')" placeholder="00000000000">
+        </div>
+      </div>
 
-  function escaparXml(texto) {
-    return String(texto || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  }
+      <div class="field">
+        <label><span class="q-num">06</span> Possui outra Nacionalidade?</label>
+        <div class="radio-group">
+          <label class="radio-option"><input type="radio" name="06_outra_nacionalidade" value="Não" checked onchange="toggleBox('box_nac', false)"> Não</label>
+          <label class="radio-option"><input type="radio" name="06_outra_nacionalidade" value="Sim" onchange="toggleBox('box_nac', true)"> Sim</label>
+        </div>
+        <div id="box_nac" class="conditional">
+          <div class="grid-2">
+            <div class="field">
+              <label>Qual País?</label>
+              <input type="text" name="06_pais_nacionalidade" placeholder="Ex: Itália">
+            </div>
+            <div class="field">
+              <label>Número do Passaporte desse País <span class="hint">Se tiver</span></label>
+              <input type="text" name="06_passaporte_outro_pais">
+            </div>
+          </div>
+        </div>
+      </div>
 
-  function salvarEmWord() {
-    const texto = document.getElementById('summary-text')?.value || gerarResumo();
-    const corpo = texto.split('\n').map(l => `<w:p><w:r><w:t xml:space="preserve">${escaparXml(l)}</w:t></w:r></w:p>`).join('');
-    const docXml = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?><w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${corpo}</w:body></w:document>`;
-    const blob = new Blob([docXml], { type: 'application/msword' });
-    const a = document.createElement('a');
-    a.href = URL.createObjectURL(blob);
-    a.download = 'DS-160-Resumo.doc';
-    a.click();
-    URL.revokeObjectURL(a.href);
-  }
+      <div id="box_conjuge" class="conditional">
+        <label>Dados do Cônjuge / Companheiro(a)</label>
+        <div class="field">
+          <label>Nome Completo do Cônjuge</label>
+          <input type="text" name="31_conjuge_nome">
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label>Data de Nascimento <span class="hint">dd/mm/aaaa</span></label>
+            <input type="text" name="31_conjuge_nasc" placeholder="dd/mm/aaaa">
+          </div>
+          <div class="field">
+            <label>Local de Nascimento (Cidade/Estado/País)</label>
+            <input type="text" name="31_conjuge_local">
+          </div>
+        </div>
+      </div>
 
-  function enviarWhatsApp() {
-    const texto = document.getElementById('summary-text')?.value || gerarResumo();
-    window.open(`https://wa.me/${NUMERO_WHATSAPP}?text=${encodeURIComponent(texto)}`, '_blank');
-  }
+      <div id="box_ex_conjuge" class="conditional">
+        <label>Dados do Ex-Cônjuge</label>
+        <div class="field">
+          <label>Nome Completo do Ex-Cônjuge</label>
+          <input type="text" name="32_ex_nome">
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label>Data de Nascimento <span class="hint">dd/mm/aaaa</span></label>
+            <input type="text" name="32_ex_nasc" placeholder="dd/mm/aaaa">
+          </div>
+          <div class="field">
+            <label>Cidade de Nascimento</label>
+            <input type="text" name="32_ex_cidade">
+          </div>
+        </div>
+        <div class="grid-2">
+          <div class="field">
+            <label>Data do Casamento <span class="hint">dd/mm/aaaa</span></label>
+            <input type="text" name="32_data_casamento" placeholder="dd/mm/aaaa">
+          </div>
+          <div class="field">
+            <label>Data do Divórcio / Óbito <span class="hint">dd/mm/aaaa</span></label>
+            <input type="text" name="32_data_divorcio" placeholder="dd/mm/aaaa">
+          </div>
+        </div>
+      </div>
+    </div>
 
-  document.addEventListener('DOMContentLoaded', () => {
-    toggleEstadoCivil();
-    toggleOcupacao();
-  });
-</script>
+    <!-- SEÇÃO 2 -->
+    <div class="section">
+      <div class="section-title">2. Planejamento da Viagem aos EUA</div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label><span class="q-num">07</span> Mês que pretende chegar aos EUA</label>
+          <input type="text" name="08_mes_chegada" placeholder="Ex: Julho/2027">
+        </div>
+        <div class="field">
+          <label><span class="q-num">08</span> Quanto tempo pretende ficar?</label>
+          <input type="text" name="09_tempo_permanencia" placeholder="Ex: 15 dias">
+        </div>
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label><span class="q-num">09</span> Cidade de destino nos EUA</label>
+          <input type="text" name="10_cidade_destino" placeholder="Ex: Orlando - FL">
+        </div>
+        <div class="field">
+          <label><span class="q-num">10</span> Endereço onde ficará nos EUA</label>
+          <input type="text" name="11_endereco_eua" placeholder="Hotel ou endereço (opcional)">
+        </div>
+      </div>
+
+      <div class="field">
+        <label><span class="q-num">11</span> Quem pagará a viagem?</label>
+        <select name="12_pagador" id="pagadorViagem" onchange="toggleBox('box_pagador', this.value === 'Outra pessoa' || this.value === 'Empresa / Patrocinador')">
+          <option value="Eu mesmo(a)">Eu mesmo(a)</option>
+          <option value="Outra pessoa">Outra pessoa</option>
+          <option value="Empresa / Patrocinador">Empresa / Patrocinador</option>
+        </select>
+
+        <div id="box_pagador" class="conditional">
+          <label>Dados de quem pagará a viagem</label>
+          <div class="grid-2">
+            <div class="field"><label>Nome completo</label><input type="text" name="13_pagador_nome"></div>
+            <div class="field"><label>Relação consigo</label><input type="text" name="13_pagador_relacao"></div>
+          </div>
+          <div class="grid-2">
+            <div class="field"><label>Telefone</label><input type="tel" name="13_pagador_telefone"></div>
+            <div class="field"><label>Email</label><input type="email" name="13_pagador_email"></div>
+          </div>
+          <div class="field"><label>Endereço</label><input type="text" name="13_pagador_endereco"></div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label><span class="q-num">12</span> Viajará acompanhado(a)?</label>
+        <div class="radio-group">
+          <label class="radio-option"><input type="radio" name="14_viaja_acompanhado" value="Não, viajarei sozinho(a)" checked onchange="toggleBox('box_acompanhante', false)"> Não, viajarei sozinho(a)</label>
+          <label class="radio-option"><input type="radio" name="14_viaja_acompanhado" value="Sim" onchange="toggleBox('box_acompanhante', true)"> Sim</label>
+        </div>
+
+        <div id="box_acompanhante" class="conditional">
+          <div class="field">
+            <label>Nome Completo e Grau de Parentesco</label>
+            <textarea name="14_acompanhantes_lista" rows="2"></textarea>
+          </div>
+          <div class="field">
+            <label>O acompanhante já tem Visto Americano?</label>
+            <select name="15_acompanhante_visto">
+              <option value="Não">Não</option>
+              <option value="Sim">Sim</option>
+              <option value="Alguns sim, outros não">Alguns sim, outros não</option>
+            </select>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- SEÇÃO 3 -->
+    <div class="section">
+      <div class="section-title">3. Histórico de Viagens e Vistos EUA</div>
+
+      <div class="field">
+        <label><span class="q-num">13</span> Já foi para os EUA antes?</label>
+        <div class="radio-group">
+          <label class="radio-option"><input type="radio" name="16_ja_foi_eua" value="Não" checked onchange="toggleBox('box_entradas', false)"> Não</label>
+          <label class="radio-option"><input type="radio" name="16_ja_foi_eua" value="Sim" onchange="toggleBox('box_entradas', true)"> Sim</label>
+        </div>
+        <div id="box_entradas" class="conditional">
+          <div class="field"><input type="text" name="17_entrada_1" placeholder="1 - Ex: Janeiro/2023 - 10 dias"></div>
+          <div class="field"><input type="text" name="17_entrada_2" placeholder="2 -"></div>
+          <div class="field"><input type="text" name="17_entrada_3" placeholder="3 -"></div>
+          <div class="field"><input type="text" name="17_entrada_4" placeholder="4 -"></div>
+          <div class="field"><input type="text" name="17_entrada_5" placeholder="5 -"></div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label><span class="q-num">14</span> Já teve Visto Americano emitido?</label>
+        <div class="radio-group">
+          <label class="radio-option"><input type="radio" name="18_teve_visto" value="Não" checked onchange="toggleBox('box_visto_ant', false)"> Não</label>
+          <label class="radio-option"><input type="radio" name="18_teve_visto" value="Sim" onchange="toggleBox('box_visto_ant', true)"> Sim</label>
+        </div>
+        <div id="box_visto_ant" class="conditional">
+          <div class="grid-2">
+            <div class="field"><label>Número do Visto</label><input type="text" name="18_visto_numero"></div>
+            <div class="field"><label>Data de Emissão</label><input type="text" name="18_visto_emissao" placeholder="dd/mm/aaaa"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <label><span class="q-num">15</span> Já teve Visto Negado, Revogado, Perdido ou Roubado?</label>
+        <div class="radio-group">
+          <label class="radio-option"><input type="radio" name="19_visto_negado" value="Não" checked onchange="toggleBox('box_negado', false)"> Não</label>
+          <label class="radio-option"><input type="radio" name="19_visto_negado" value="Sim" onchange="toggleBox('box_negado', true)"> Sim</label>
+        </div>
+        <div id="box_negado" class="conditional">
+          <label>Informe o ocorrido e a data</label>
+          <input type="text" name="19_visto_negado_detalhes">
+        </div>
+      </div>
+    </div>
+
+    <!-- SEÇÃO 4 -->
+    <div class="section">
+      <div class="section-title">4. Contato, Redes Sociais e Passaporte</div>
+
+      <div class="field">
+        <label><span class="q-num">16</span> Endereço Residencial Completo</label>
+        <input type="text" name="20_endereco_residencial">
+      </div>
+
+      <div class="grid-2">
+        <div class="field">
+          <label><span class="q-num">17</span> Celular com DDD</label>
+          <input type="tel" name="21_celular" oninput="this.value=this.value.replace(/\D/g,'')">
+        </div>
+        <div class="field">
+          <label><span class
