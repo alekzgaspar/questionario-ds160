@@ -909,14 +909,37 @@
     const texto = resumo.textoCompleto;
     document.getElementById('summary-text').value = texto;
     document.getElementById('output-box').style.display = 'block';
+
     const nomeArquivo = `DS160_${resumo.nomeCompleto.replace(/[^a-zA-Z0-9_-]/g, '_')}.docx`;
     const docxBlob = gerarBlobDocx(texto);
+
+    if (navigator.canShare && typeof File !== 'undefined') {
+      const arquivo = new File([docxBlob], nomeArquivo, {
+        type: 'application/vnd.openxmlformats-officedocument.wordprocessingml.document'
+      });
+      if (navigator.canShare({ files: [arquivo] })) {
+        try {
+          await navigator.share({
+            title: 'Questionário DS-160',
+            files: [arquivo]
+          });
+          mostrarStatus(`Arquivo "${nomeArquivo}" (.docx) pronto para envio no WhatsApp!`, 'ok');
+          return;
+        } catch (err) {
+          if (err && err.name === 'AbortError') {
+            mostrarStatus(`Compartilhamento cancelado. O arquivo "${nomeArquivo}" (.docx) também pode ser baixado na pasta Downloads.`, 'warn');
+            return;
+          }
+        }
+      }
+    }
+
     const url = URL.createObjectURL(docxBlob);
     const link = document.createElement('a');
     link.href = url; link.download = nomeArquivo;
     document.body.appendChild(link); link.click(); link.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
-    mostrarStatus(`Arquivo "${nomeArquivo}" (.docx) salvo na pasta Downloads.`, 'ok');
+    mostrarStatus(`Arquivo "${nomeArquivo}" (.docx) salvo na pasta Downloads. No computador, anexe-o no WhatsApp.`, 'ok');
   }
 
   async function enviarWhatsApp() {
